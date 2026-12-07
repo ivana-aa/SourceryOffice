@@ -1,0 +1,38 @@
+{
+  "name": "officelab-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/patch-superdoc.cjs && node scripts/generate-action-catalog.cjs",
+    "prebuild": "node scripts/patch-superdoc.cjs && node scripts/generate-action-catalog.cjs",
+    "dev": "vite --host 127.0.0.1 --port 5197 --strictPort",
+    "build": "vite build",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.js tests/*.test.cjs",
+    "desktop": "electron .",
+    "desktop:dev": "node scripts/dev-desktop.cjs"
+  },
+  "main": "desktop/main.cjs",
+  "dependencies": {
+    "@openai/codex": "0.163.0-alpha.11",
+    "@tiptap/core": "3.31.3",
+    "@tiptap/pm": "3.31.3",
+    "@tiptap/starter-kit": "3.31.3",
+    "fast-xml-parser": "5.12.1",
+    "pdfjs-dist": "5.5.207",
+    "superdoc": "1.47.6",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "electron": "44.9.1",
+    "jszip": "3.10.1",
+    "playwright-core": "1.62.1",
+    "vite": "7.3.7"
+  },
+  "overrides": {
+    "ws": "8.23.0",
+    "esbuild": "0.28.1"
+  }
+}

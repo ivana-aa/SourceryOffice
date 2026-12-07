@@ -1,0 +1,9 @@
+.office-table-resize-owned .superdoc-table-resize-overlay { display: none !important; pointer-events: none !important; }
+[data-office-table-resize-cursor="column"], [data-office-table-resize-cursor="column"] * { cursor: col-resize !important; }
+[data-office-table-resize-cursor="row"], [data-office-table-resize-cursor="row"] * { cursor: row-resize !important; }
+.office-table-resizing { user-select: none !important; }
+.office-table-resizing-column, .office-table-resizing-column * { cursor: col-resize !important; }
+.office-table-resizing-row, .office-table-resizing-row * { cursor: row-resize !important; }
+[data-office-table-resize-guide] { background: var(--so-accent, #0075de); z-index: 2147482000; pointer-events: none !important; user-select: none; }
+[data-office-table-resize-guide][hidden] { display: none !important; }
+@media print { [data-office-table-resize-guide] { display: none !important; } }

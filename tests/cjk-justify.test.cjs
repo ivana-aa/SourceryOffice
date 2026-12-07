@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict');const {limitCjkWordExpansion}=require('../scripts/superdoc-cjk-justify.cjs');
+test('mixed-script word expansion has the same bounded policy for paint and caret positions',()=>{const runs=[{text:'BatchNorm 中文',fontSize:14}];assert.equal(limitCjkWordExpansion(210.6,runs),10.5);assert.equal(limitCjkWordExpansion(3,runs),3);assert.equal(limitCjkWordExpansion(-2,runs),-2);assert.equal(limitCjkWordExpansion(30,[{text:'English only',fontSize:14}]),30);});

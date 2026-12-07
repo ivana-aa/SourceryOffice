@@ -1,0 +1,13 @@
+node_modules/
+dist/
+evidence/*.log
+.superpowers/
+*.tmp
+.local/
+__pycache__/
+*.py[cod]
+
+# Local verification artifacts
+evidence/
+/SourceryOffice.exe
+/src/native-action-catalog.json

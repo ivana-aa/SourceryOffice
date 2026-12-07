@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>可编辑规范说明</title></head>
+<body>
+  <p class="hint">Tiptap 编辑的独立规范说明与修改草稿。这里的内容单独保存，暂不自动解释为正文修改。</p>
+  <label for="draft-name">名称</label><input id="draft-name" value="我的文档规范" maxlength="120" />
+  <div class="draft-toolbar"><button id="draft-bold" aria-label="草稿加粗"><b>B</b></button><button id="draft-list">列表</button><button id="draft-export">导出 JSON</button></div>
+  <div id="draft-editor" aria-label="规范与草稿编辑器"></div>
+  <p id="draft-status" class="hint" role="status"></p>
+  <script type="module" src="/src/draft.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[
+  {
+    "file": "basic.docx",
+    "sha256": "bb4b8b603e2d3cb6d9577741ca32734e0d8cebb8008a51129d8a097a18cb4be3"
+  },
+  {
+    "file": "complex.docx",
+    "sha256": "b24f7a947123ca8ad82182dfbcf3e00298b6d5552718c71bb25d54afa696717c"
+  }
+]

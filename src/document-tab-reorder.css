@@ -1,0 +1,23 @@
+[data-office-tab-reorder] .document-tab [role="tab"] {
+  touch-action: none;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+[data-office-tab-reorder].so-document-tabs-dragging,
+[data-office-tab-reorder].so-document-tabs-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+[data-office-tab-reorder] .so-document-tab-lifted {
+  position: relative;
+  z-index: 4;
+  box-shadow: var(--so-shadow-card, 0 4px 12px rgba(15, 15, 15, 0.08));
+  opacity: 0.96;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-office-tab-reorder] .document-tab {
+    animation: none !important;
+    transition: none !important;
+  }
+}

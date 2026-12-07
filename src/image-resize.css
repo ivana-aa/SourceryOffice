@@ -1,0 +1,59 @@
+.office-image-resize-preview {
+  position: fixed;
+  z-index: 2147482000;
+  pointer-events: none;
+  outline: 2px solid var(--so-accent, #0075de);
+  background: transparent;
+}
+.office-image-resize-content { position: relative; transform-origin: 0 0; pointer-events: none; }
+.office-image-resize-content > * { display: block !important; }
+.office-image-resize-active { visibility: hidden !important; }
+.office-image-resizing, .office-image-resizing * { user-select: none !important; }
+.office-image-resize-toolbar {
+  position: fixed;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-md, 8px);
+  background: var(--so-surface, #ffffff);
+  box-shadow: var(--so-shadow-menu, 0 8px 24px -4px rgba(15, 15, 15, 0.10));
+  color: var(--so-text, #37352f);
+  font: 12px/1.5 var(--so-font-sans, "Inter", "Segoe UI", "Microsoft YaHei", sans-serif);
+}
+.office-image-resize-toolbar[hidden] { display: none; }
+.office-image-resize-toolbar label { display: flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; margin: 0; }
+.office-image-resize-toolbar input { margin: 0; accent-color: var(--so-accent, #0075de); }
+.office-image-resize-note { color: var(--so-muted, #787671); white-space: nowrap; }
+.office-image-resize-handles { position: fixed; z-index: 1250; pointer-events: none; }
+.office-image-resize-handles[hidden] { display: none; }
+.office-image-resize-handle {
+  position: absolute;
+  pointer-events: auto;
+  width: 12px;
+  height: 12px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--so-accent, #0075de);
+  box-shadow: 0 0 0 1px var(--so-accent, #0075de), 0 1px 4px rgba(15, 15, 15, 0.25);
+  touch-action: none;
+}
+.office-image-resize-handle:hover { background: var(--so-accent-hover, #005bab); }
+.office-image-resize-handle-nw { left: -6px; top: -6px; cursor: nwse-resize; }
+.office-image-resize-handle-ne { right: -6px; top: -6px; cursor: nesw-resize; }
+.office-image-resize-handle-sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.office-image-resize-handle-se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+/* Classes are assigned only to the active presentation's scope and a legacy
+   portal uniquely matched to that editor's PM wrapper. Classic v1 UI stays. */
+.office-image-native-resize-owned > .superdoc-image-resize-overlay,
+.sd-editor-resize-container.office-image-native-resize-hidden { visibility: hidden !important; pointer-events: none !important; }
+/* The legacy portal lives under BODY. Visibility still contributes its PM
+   proxy geometry to the root scroll area, toggling 15px scrollbars on click. */
+.sd-editor-resize-container.office-image-native-resize-hidden { display: none !important; }
+.sd-editor-resize-container.office-image-native-resize-hidden .sd-editor-resize-handle { pointer-events: none !important; }

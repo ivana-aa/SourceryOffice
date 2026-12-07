@@ -1,0 +1,76 @@
+.office-highlight-memory {
+  display: inline-flex;
+  align-items: stretch;
+  height: 30px;
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: var(--so-radius-sm, 6px);
+  vertical-align: middle;
+}
+.office-highlight-memory:hover { border-color: var(--so-line, #e5e3df); }
+.office-highlight-memory button {
+  font: inherit;
+  line-height: 1;
+  min-width: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--so-radius-xs, 4px);
+  color: var(--so-text, #37352f);
+  padding: 0;
+  cursor: pointer;
+}
+.office-highlight-memory .office-highlight-main { position: relative; display: grid; place-items: center; width: 30px; height: 28px; padding: 3px; }
+.office-highlight-main svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.office-highlight-swatch { position: absolute; bottom: 2px; left: 4px; right: 4px; height: 4px; background: var(--office-highlight-color, #ff0); border: 1px solid rgba(15, 15, 15, 0.14); border-radius: 1px; }
+.office-highlight-memory .office-highlight-dropdown { width: 16px; border-left: 1px solid var(--so-line-soft, #ede9e4); border-radius: 0 var(--so-radius-xs, 4px) var(--so-radius-xs, 4px) 0; font-size: 11px; }
+.office-highlight-memory button:hover:not(:disabled),
+.office-highlight-memory button[aria-expanded=true] { background: var(--so-hover, #f0eeec); color: var(--so-ink, #1a1a1a); }
+.office-highlight-memory button:disabled { opacity: 0.4; cursor: default; }
+.office-highlight-memory button:focus-visible,
+.office-highlight-palette button:focus-visible { outline: 2px solid var(--so-accent, #0075de); outline-offset: 1px; }
+.office-highlight-palette {
+  position: fixed;
+  z-index: 10000;
+  box-sizing: border-box;
+  width: 214px;
+  display: grid;
+  grid-template-columns: repeat(8, 22px);
+  gap: 4px;
+  padding: 9px;
+  background: var(--so-surface, #ffffff);
+  color: var(--so-text, #37352f);
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-md, 8px);
+  box-shadow: var(--so-shadow-menu, 0 8px 24px -4px rgba(15, 15, 15, 0.10));
+  font: 12px var(--so-font-sans, "Inter", "Segoe UI", "Microsoft YaHei", sans-serif);
+}
+.office-highlight-palette[hidden] { display: none !important; }
+.office-highlight-palette .office-highlight-color {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgba(15, 15, 15, 0.18);
+  border-radius: var(--so-radius-xs, 4px);
+  cursor: pointer;
+}
+.office-highlight-palette .office-highlight-color[aria-pressed=true] { outline: 2px solid var(--so-accent, #0075de); outline-offset: 1px; }
+.office-highlight-palette .office-highlight-clear {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 6px;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-sm, 6px);
+  background: var(--so-surface-soft, #fafaf9);
+  color: var(--so-text, #37352f);
+  font: inherit;
+  cursor: pointer;
+}
+.office-highlight-palette .office-highlight-clear:hover:not(:disabled) { background: var(--so-hover, #f0eeec); }
+@media (forced-colors: active) {
+  .office-highlight-swatch, .office-highlight-color { forced-color-adjust: none; }
+  .office-highlight-memory { border-color: ButtonText; }
+}

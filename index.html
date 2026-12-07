@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SourceryOffice · DOCX</title>
+    <link rel="icon" href="/ui/document.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header office-shell">
+        <div class="office-titlebar" data-window-titlebar>
+          <div class="brand"><img class="brand-icon" src="/ui/document.svg" alt="" /><strong>SourceryOffice</strong></div>
+          <div class="office-window-controls" data-window-controls hidden>
+            <button type="button" data-window-action="minimize" aria-label="最小化窗口" title="最小化窗口"><span aria-hidden="true">−</span></button>
+            <button type="button" data-window-action="maximize" aria-label="最大化窗口" title="最大化窗口"><svg viewBox="0 0 12 12" aria-hidden="true"><path data-maximize-icon d="M1.5 1.5h9v9h-9z" /></svg></button>
+            <button type="button" data-window-action="close" aria-label="关闭窗口" title="关闭窗口"><span aria-hidden="true">×</span></button>
+          </div>
+        </div>
+        <nav class="office-menubar" data-app-menubar role="menubar" aria-label="应用菜单">
+          <div class="office-menu-host file-menu-host"><button id="file-menu-button" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu">文件</button><div id="file-menu" class="office-app-menu" role="menu" aria-label="文件操作" hidden><button role="menuitem" data-command="new">新建文档<span>Ctrl+N</span></button><button role="menuitem" data-command="open">打开 DOCX…<span>Ctrl+O</span></button><button role="menuitem" data-command="sample-basic">打开基础样本</button><button role="menuitem" data-command="sample-complex">打开多页样本</button><hr><button role="menuitem" data-command="save">保存<span>Ctrl+S</span></button><button role="menuitem" data-command="save-as">另存为…<span>Ctrl+Shift+S</span></button><button role="menuitem" data-command="close-tab">关闭当前文档<span>Ctrl+W</span></button><hr><button role="menuitem" data-command="print">打印 / PDF…<span>Ctrl+P</span></button></div></div>
+          <div class="office-menu-host"><button id="edit-menu-button" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="edit-menu">编辑</button><div id="edit-menu" class="office-app-menu" role="menu" aria-label="编辑操作" hidden><button role="menuitem" data-command="undo">撤销<span>Ctrl+Z</span></button><button role="menuitem" data-command="redo">重做<span>Ctrl+Y</span></button><hr><button role="menuitem" data-command="cut">剪切<span>Ctrl+X</span></button><button role="menuitem" data-command="copy">复制<span>Ctrl+C</span></button><button role="menuitem" data-command="paste">粘贴<span>Ctrl+V</span></button><hr><button role="menuitem" data-command="select-all">全选<span>Ctrl+A</span></button><hr><button role="menuitem" data-command="insert-tab">插入制表符</button></div></div>
+          <div class="office-menu-host"><button id="view-menu-button" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="view-menu">视图</button><div id="view-menu" class="office-app-menu" role="menu" aria-label="视图操作" hidden><button role="menuitem" data-command="zoom-in">放大</button><button role="menuitem" data-command="zoom-out">缩小</button><button role="menuitem" data-command="zoom-reset">重置缩放<span>100%</span></button></div></div>
+        </nav>
+        <nav aria-label="文件命令" hidden>
+          <button id="open">打开 DOCX</button><button id="basic">基础样本</button><button id="complex">多页样本</button>
+          <button id="save" class="primary" disabled>保存副本</button>
+          <button id="save-as" title="Ctrl+Shift+S" hidden disabled>另存为</button>
+          <input id="file" type="file" accept=".docx" hidden />
+        </nav>
+      </header>
+      <main>
+        <section class="document-area" aria-label="DOCX 编辑区">
+          <div class="document-heading"><div id="document-tabs" role="tablist" aria-label="已打开的文档"></div><span id="filename" hidden>尚未打开文档</span><span class="pill">SuperDoc 1.47.6</span></div>
+          <div id="toolbar-area" aria-label="文档格式工具栏"></div>
+          <div id="viewport"><div id="opening" role="status">正在准备编辑器…</div><div id="documents"></div></div>
+        </section>
+        <aside id="workspace-tools" class="workspace-tools" aria-label="文档常用工具">
+          <nav id="office-actions" aria-label="常用工具栏">
+            <div class="workspace-panel-tabs" role="tablist" aria-label="工作台工具" aria-orientation="vertical">
+              <button id="tab-edit" role="tab" aria-selected="false" aria-controls="edit-panel" title="结构化修改"><span class="rail-symbol" aria-hidden="true">✎</span><span>修改</span></button>
+              <button id="tab-format" role="tab" aria-selected="false" aria-controls="format-panel" title="格式偏好" hidden><span class="rail-symbol" aria-hidden="true">Aa</span><span>偏好</span></button>
+              <button id="tab-draft" role="tab" aria-selected="false" aria-controls="draft-panel" title="规范与草稿"><span class="rail-symbol" aria-hidden="true">≡</span><span>草稿</span></button>
+            </div>
+          </nav>
+          <div id="workspace-drawer" class="workspace-drawer" hidden>
+          <div class="aside-heading"><strong id="workspace-drawer-title">结构化修改</strong><button id="workspace-drawer-close" title="收起工具面板" aria-label="收起工具面板">×</button></div>
+          <section id="edit-panel" class="panel">
+            <p class="hint">先预览，再确认。原文需要在正文中唯一匹配；手动修改后，旧预览会失效。</p>
+            <label for="search">定位原文</label><textarea id="search" rows="2">BASELINE_TOKEN</textarea>
+            <label for="replacement">替换为</label><textarea id="replacement" rows="2">EDITED_TOKEN &amp; &lt;AI&gt;</textarea>
+            <button id="preview" class="wide" disabled>预览修改</button>
+            <div id="preview-card" hidden><span class="eyebrow">修改预览</span><del id="before"></del><ins id="after"></ins><p id="preview-revision" class="hint"></p><button id="commit" class="primary wide">确认修改</button></div>
+            <div class="section-heading"><h2>当前文档结构</h2><button id="read" disabled>读取</button></div>
+            <pre id="structure">读取的是编辑器当前内容，包括未保存修改。</pre>
+            <h2>操作记录</h2><ol id="log" aria-live="polite"></ol>
+          </section>
+          <section id="format-panel" class="panel" hidden>
+            <p class="hint">输入停顿或调整格式后，自动结合文档、聊天和已采纳习惯给出建议。Tab 采纳，Esc 忽略。</p>
+            <label class="format-toggle"><input id="format-enabled" type="checkbox" checked />自动格式建议</label>
+            <p id="format-status" class="hint" role="status">在正文编辑即可获得建议，无需先选择规范。</p>
+            <button id="format-habits-clear">清除格式习惯</button>
+            <details id="format-advanced"><summary>高级选项</summary>
+            <label for="format-standard-select">指定规范（可选）</label><select id="format-standard-select"><option value="">自动依据上下文</option></select>
+            <div class="format-row"><button id="format-standard-new">新建规范</button><button id="format-standard-delete">删除</button></div>
+            <label for="format-standard-name">规范名称</label><input id="format-standard-name" maxlength="60" placeholder="例如：团队文档规范" />
+            <label for="format-standard-text">规范说明（可编辑）</label><textarea id="format-standard-text" rows="5" maxlength="6000" placeholder="描述正文、标题等场景的字体、字号、对齐和间距要求"></textarea>
+            <button id="format-standard-save" class="wide">保存并选用规范</button>
+            <p class="hint">只向当前模型发送有界上下文。未采纳的建议不会成为格式习惯。</p>
+            <button id="format-detect" class="wide" hidden>重新判断当前段落</button>
+            <details id="format-model-settings"><summary>模型设置</summary>
+              <label for="format-endpoint">API 根地址</label><input id="format-endpoint" placeholder="https://api.openai.com/v1" />
+              <label for="format-model">模型名称</label><input id="format-model" placeholder="服务商提供的模型标识" maxlength="120" />
+              <label for="format-api-key">API 密钥</label><input id="format-api-key" type="password" autocomplete="off" placeholder="本地服务可留空" />
+              <label for="format-context-window">上下文预算（token）</label><input id="format-context-window" type="number" min="4096" max="2000000" step="1024" value="32768" />
+              <div class="format-row"><button id="format-model-save">保存模型设置</button><button id="format-key-clear">清除密钥</button></div>
+              <p id="format-model-status" class="hint">保存后的密钥不会回传到页面。</p>
+            </details>
+            </details>
+          </section>
+          <section id="draft-panel" class="panel" hidden>
+            <iframe id="draft-frame" title="规范说明与修改草稿" style="width:100%;height:560px;border:0"></iframe>
+          </section>
+          <footer class="attribution">编辑内核：SuperDoc（AGPLv3）<br />草稿编辑：Tiptap（MIT）· 界面与会话：本项目<br /><a id="project-help" href="/docs/usage.md" target="_blank" rel="noopener">快捷操作</a></footer>
+          </div>
+        </aside>
+      </main>
+      <div id="status" class="status-notice" role="status" hidden></div>
+      <footer class="statusbar"><span id="page-statistics">页面：0/0</span><span id="word-statistics">字数：0</span><span id="revision" hidden>修订 0</span></footer>
+      <dialog id="help-dialog"><button id="help-close">关闭说明</button><pre id="help-text"></pre></dialog>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

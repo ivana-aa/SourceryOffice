@@ -1,0 +1,132 @@
+#office-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 56px;
+  height: 100%;
+  padding: 8px 6px;
+  background: var(--so-surface-soft, #fafaf9);
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+#office-actions .workspace-panel-tabs,
+#office-actions .workspace-basic-tools { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+#office-actions .workspace-basic-tools { padding-top: 8px; border-top: 1px solid var(--so-line-soft, #ede9e4); }
+#office-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px 2px;
+  font-size: 10px;
+  line-height: 1.3;
+  border: 0;
+  border-radius: var(--so-radius-md, 8px);
+  white-space: nowrap;
+  background: transparent;
+  color: var(--so-text-secondary, #5d5b54);
+}
+#office-actions button.active,
+#office-find-restore {
+  color: var(--so-ink, #1a1a1a);
+  background: var(--so-hover, #f0eeec) !important;
+}
+#office-actions button:hover { background: var(--so-hover, #f0eeec); color: var(--so-ink, #1a1a1a); }
+#office-actions button:focus-visible { outline: 2px solid var(--so-accent, #0075de); outline-offset: -2px; }
+#office-actions .rail-symbol {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  min-width: 24px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
+  font-family: "Segoe UI Symbol", var(--so-font-sans, "Segoe UI", sans-serif);
+}
+
+.basic-dialog {
+  width: min(560px, 90vw);
+  font-size: 13px;
+  background: var(--so-surface, #ffffff);
+  color: var(--so-text, #37352f);
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-lg, 12px);
+  box-shadow: var(--so-shadow-modal, 0 16px 48px -8px rgba(15, 15, 15, 0.16));
+}
+.basic-dialog-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--so-line-soft, #ede9e4);
+  color: var(--so-ink, #1a1a1a);
+}
+.basic-dialog-title button { padding: 4px 10px; font-size: 12px; border-radius: var(--so-radius-sm, 6px); }
+.basic-dialog select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--so-line-strong, #c8c4be);
+  border-radius: var(--so-radius-sm, 6px);
+  color: var(--so-ink, #1a1a1a);
+  background: var(--so-input, #fafaf9);
+}
+.basic-dialog .basic-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.basic-dialog .basic-buttons button,
+.basic-dialog > button { border-radius: var(--so-radius-md, 8px); font-size: 12px; }
+.basic-dialog > button { margin-top: 14px; }
+.basic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; align-items: center; margin: 12px 0; }
+.basic-grid label { margin: 0; }
+.basic-grid input { width: 100%; }
+.basic-checkbox { display: flex; gap: 8px; align-items: center; color: var(--so-text, #37352f); }
+.basic-checkbox input { width: auto; accent-color: var(--so-accent, #0075de); }
+
+.floating-panel {
+  position: fixed;
+  z-index: 30;
+  width: min(440px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-lg, 12px);
+  background: var(--so-surface, #ffffff);
+  color: var(--so-text, #37352f);
+  box-shadow: var(--so-shadow-modal, 0 16px 48px -8px rgba(15, 15, 15, 0.16));
+  overflow: hidden;
+}
+.floating-panel-title {
+  flex-shrink: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px 8px 16px;
+  background: var(--so-surface-soft, #fafaf9);
+  border-bottom: 1px solid var(--so-line-soft, #ede9e4);
+  color: var(--so-ink, #1a1a1a);
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  gap: 10px;
+}
+.floating-panel-title:focus-visible { outline: 2px solid var(--so-accent, #0075de); outline-offset: -2px; }
+.floating-panel-controls { display: flex; gap: 3px; }
+.floating-panel-title button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--so-radius-sm, 6px);
+  background: transparent;
+  color: var(--so-muted, #787671);
+  font-size: 18px;
+  line-height: 1;
+}
+.floating-panel-title button:hover { background: var(--so-hover, #f0eeec); color: var(--so-ink, #1a1a1a); }
+.floating-panel-content { padding: 6px 18px 16px; overflow: auto; }
+.floating-panel-content .hint { margin: 0; line-height: 1.65; }
+.floating-panel-content .basic-buttons button { border-radius: var(--so-radius-md, 8px); font-size: 12px; }

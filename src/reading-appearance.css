@@ -1,0 +1,75 @@
+/* The interface theme and reading theme are independent. Explicit document
+   colors stay on their original nodes; no inversion is applied to media. */
+html[data-so-document-theme] #documents .superdoc-page,
+html[data-so-document-theme] #documents .super-editor,
+html[data-so-document-theme] #documents .ProseMirror { color-scheme: light; color: #000; --sd-layout-page-bg: #fff; --sd-surface-page: #fff; }
+html[data-so-document-theme]:not([data-so-reading-suspended]) #documents .superdoc-page { background-color: #fff !important; }
+html[data-so-document-theme="dark"]:not([data-so-reading-suspended]) #documents .superdoc-page,
+html[data-so-document-theme="dark"]:not([data-so-reading-suspended]) #documents [data-so-reading-paper] { background-color: #20252b !important; }
+html[data-so-document-theme="dark"]:not([data-so-reading-suspended]) #documents [data-so-reading-ink] { color: #e1e7ee !important; -webkit-text-fill-color: currentColor !important; }
+html[data-so-document-theme="dark"]:not([data-so-reading-suspended]) #documents [data-so-reading-border-top] { border-top-color: #9aa9b8 !important; }
+html[data-so-document-theme="dark"]:not([data-so-reading-suspended]) #documents [data-so-reading-border-right] { border-right-color: #9aa9b8 !important; }
+html[data-so-document-theme="dark"]:not([data-so-reading-suspended]) #documents [data-so-reading-border-bottom] { border-bottom-color: #9aa9b8 !important; }
+html[data-so-document-theme="dark"]:not([data-so-reading-suspended]) #documents [data-so-reading-border-left] { border-left-color: #9aa9b8 !important; }
+html[data-so-eye-comfort="true"]:not([data-so-reading-suspended]) #documents .superdoc-page,
+html[data-so-eye-comfort="true"]:not([data-so-reading-suspended]) #documents [data-so-reading-paper] { background-color: #cfe6c8 !important; }
+/* Eye comfort tints the document in either interface theme. Only the light
+   interface uses the lighter green workspace; dark chrome keeps its own colors. */
+html[data-so-eye-comfort="true"]:not([data-so-theme="dark"]):not([data-so-reading-suspended]) #viewport { background: #dcebdd !important; color: #334a39 !important; border-color: #c2d5c3 !important; }
+/* Paint behind the native color glyph/bar without resizing the toolbar item.
+   The bar retains SuperDoc's actual selection color, including black and red. */
+html[data-so-theme="dark"] #toolbar-area [data-item="btn-color"] .sd-toolbar-icon { background: #f8fafc; border-radius: 3px; box-shadow: 0 0 0 3px #f8fafc; color: #000; }
+
+#so-reading-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 3px 12px;
+  flex-shrink: 0;
+  background: var(--so-surface-soft, #fafaf9);
+  border-bottom: 1px solid var(--so-line-soft, #ede9e4);
+}
+#so-reading-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--so-radius-sm, 6px);
+  color: var(--so-text-secondary, #5d5b54);
+  background: transparent;
+}
+#so-reading-controls button:hover:not(:disabled) {
+  background: var(--so-hover, #f0eeec);
+  color: var(--so-ink, #1a1a1a);
+}
+#so-reading-controls button:focus-visible { outline: 2px solid var(--so-accent, #0075de); outline-offset: 1px; }
+#so-reading-controls button[aria-pressed="true"] {
+  color: var(--so-accent, #0075de);
+  background: var(--so-accent-soft, #eef5fc);
+}
+#so-reading-controls #so-eye-comfort:disabled {
+  color: var(--so-stone, #a4a097);
+  background: transparent;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#viewport, .statusbar { transition: background-color 180ms ease-out; }
+.so-theme-icon-window { display: block; position: relative; width: 22px; height: 22px; overflow: hidden; contain: paint; }
+.so-theme-icon { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; }
+#so-reading-controls svg, .so-interface-themes svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-so-document-theme] #viewport, html[data-so-document-theme] .statusbar { transition: none !important; }
+}
+@media print { #so-reading-controls { display: none !important; } }

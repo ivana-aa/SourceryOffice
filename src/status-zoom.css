@@ -1,0 +1,107 @@
+/* The status control is a sibling of the native toolbar, which retains its own state. */
+html[data-so-status-zoom] #toolbar-area .sd-toolbar-item-ctn:has([data-item="btn-zoom"]) { display: none !important; }
+#status-zoom {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  flex-shrink: 0;
+  height: 24px;
+  white-space: nowrap;
+  color: inherit;
+}
+#status-zoom > button {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--so-radius-xs, 4px);
+  color: var(--so-text-secondary, #5d5b54);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+}
+#status-zoom > button:hover:not(:disabled) { background: var(--so-hover, #f0eeec); color: var(--so-ink, #1a1a1a); }
+#status-zoom > button:focus-visible,
+#status-zoom input:focus-visible,
+#status-zoom-menu button:focus-visible { outline: 2px solid var(--so-accent, #0075de); outline-offset: 1px; }
+#status-zoom #status-zoom-percent { font-size: 12px; font-weight: 500; min-width: 50px; font-variant-numeric: tabular-nums; }
+#status-zoom-fit svg { width: 18px; height: 18px; }
+#status-zoom-fit[aria-pressed="true"] { color: var(--so-accent, #0075de); background: var(--so-accent-soft, #eef5fc); }
+#status-zoom #status-zoom-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 112px;
+  height: 18px;
+  min-width: 0;
+  margin: 0 3px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  cursor: pointer;
+  box-shadow: none;
+}
+#status-zoom-slider::-webkit-slider-runnable-track { height: 3px; background: var(--so-line-strong, #c8c4be); border-radius: 9999px; }
+#status-zoom-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--so-text-secondary, #5d5b54);
+  border-radius: 50%;
+  background: var(--so-surface, #ffffff);
+  margin-top: -3.5px;
+}
+#status-zoom-slider::-moz-range-track { height: 3px; background: var(--so-line-strong, #c8c4be); border-radius: 9999px; }
+#status-zoom-slider::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--so-text-secondary, #5d5b54);
+  border-radius: 50%;
+  background: var(--so-surface, #ffffff);
+}
+#status-zoom-slider:disabled { opacity: 0.45; cursor: default; }
+#status-zoom-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 164px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-md, 8px);
+  background: var(--so-surface, #ffffff);
+  color: var(--so-text, #37352f);
+  box-shadow: var(--so-shadow-menu, 0 8px 24px -4px rgba(15, 15, 15, 0.10));
+  z-index: 30;
+}
+#status-zoom-menu[hidden] { display: none !important; }
+#status-zoom-menu button {
+  padding: 6px 9px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--so-radius-xs, 4px);
+  text-align: left;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+#status-zoom-menu button[data-zoom-mode] { grid-column: 1 / -1; }
+#status-zoom-menu button[aria-checked="true"] {
+  color: var(--so-ink, #1a1a1a);
+  background: var(--so-hover, #f0eeec);
+  font-weight: 600;
+}
+#status-zoom-menu button:hover { background: var(--so-hover, #f0eeec); }
+.status-zoom-menu-divider { grid-column: 1 / -1; border-top: 1px solid var(--so-line-soft, #ede9e4); margin: 3px 4px; }
+@media (max-width: 900px) { #status-zoom #status-zoom-slider { width: 84px; } }
+@media (prefers-reduced-motion: reduce) { #status-zoom button { transition: none; } }

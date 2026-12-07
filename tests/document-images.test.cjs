@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict');let split;try{split=require('../desktop/document-images.cjs').splitPageImages;}catch{}
+const url='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6D1sAAAAASUVORK5CYII=';
+const value=()=>({kind:'so-page-images',totalPages:2,documentId:'A',revision:3,pages:[{page:1,width:1,height:1,dataUrl:url}]});
+test('page result separates actual image content from bounded text metadata',()=>{assert.equal(typeof split,'function');const result=split(value());assert.equal(result.images[0].dataUrl,url);assert.equal(JSON.parse(result.text).pages[0].page,1);assert.equal(result.text.includes('base64'),false);});
+test('remote images, malformed data, duplicate pages and excessive batches never become visual tool content',()=>{for(const patch of [v=>v.pages[0].dataUrl='https://example.test/a.png',v=>v.pages[0].dataUrl='data:image/png;base64,eA==',v=>v.pages.push({...v.pages[0]}),v=>v.pages[0].width=100000,v=>v.extra='permissions']){const v=value();patch(v);assert.throws(()=>split(v),/页面|图像|无效/);}assert.equal(split({text:'ordinary tool output'}),null);});

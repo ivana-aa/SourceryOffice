@@ -1,0 +1,22 @@
+/* SuperDoc 1.47.2 already paints this local bar black with a white outline.
+   Its default blink ends at .55 opacity, leaving a gray bar on the page.
+   Only change the active document's painted caret; the engine still owns
+   focus/viewing-mode visibility and the separate native IME input host. */
+#documents .engine-stage:not(.staging) .presentation-editor__selection-layer--local > .presentation-editor__selection-caret {
+  animation-name: office-caret-blink;
+  animation-duration: 1.2s;
+  animation-timing-function: steps(1, end);
+  animation-iteration-count: infinite;
+}
+
+@keyframes office-caret-blink {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #documents .engine-stage:not(.staging) .presentation-editor__selection-layer--local > .presentation-editor__selection-caret {
+    animation-name: none;
+    opacity: 1;
+  }
+}

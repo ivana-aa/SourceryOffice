@@ -1,0 +1,46 @@
+:root {
+  font-family: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: #37352f;
+  background: #ffffff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2px; background: #ffffff; color: #37352f; }
+button, input { font: inherit; }
+.hint { font-size: 12px; color: #787671; line-height: 1.65; margin: 0 0 14px; }
+label { display: block; font-size: 12px; font-weight: 500; color: #5d5b54; margin: 12px 0 6px; }
+input {
+  width: 100%;
+  background: #fafaf9;
+  border: 1px solid #c8c4be;
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: #1a1a1a;
+}
+input:focus { background: #ffffff; border-color: #0075de; outline: none; box-shadow: 0 0 0 2px #eef5fc; }
+button {
+  cursor: pointer;
+  border: 1px solid #c8c4be;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #37352f;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+button:hover { background: #f0eeec; }
+.draft-toolbar { display: flex; gap: 6px; margin: 12px 0 0; }
+.tiptap {
+  border: 1px solid #c8c4be;
+  border-radius: 8px;
+  margin: 8px 0;
+  padding: 12px;
+  min-height: 230px;
+  font-size: 13px;
+  line-height: 1.7;
+  background: #ffffff;
+  color: #37352f;
+  outline: none;
+}
+.tiptap:focus { border-color: #0075de; box-shadow: 0 0 0 2px #eef5fc; }
+.tiptap p { margin: 0 0 8px; }
+.tiptap ul { padding-left: 20px; }

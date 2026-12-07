@@ -1,0 +1,136 @@
+.app-header.office-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  gap: 0;
+  background: var(--so-surface-soft, #fafaf9);
+  border-bottom: 1px solid var(--so-line, #e5e3df);
+  z-index: 40;
+  flex-shrink: 0;
+}
+.office-titlebar {
+  height: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+  background: var(--so-surface-soft, #fafaf9);
+}
+[data-office-window-chrome] .office-titlebar { -webkit-app-region: drag; app-region: drag; }
+/* The tab strip stretches across the titlebar: only actual tabs exclude the
+   native caption, so its empty space also enters the Windows move loop. */
+[data-office-window-chrome] .office-titlebar #document-tabs { -webkit-app-region: drag; app-region: drag; }
+.office-titlebar :is(button, a, input, textarea, select, [role="tab"], [role="button"], [role="menuitem"]),
+.office-titlebar .document-tab { -webkit-app-region: no-drag; app-region: no-drag; }
+[data-office-window-drag="manual"] .office-titlebar,
+[data-office-window-drag="manual"] .office-titlebar #document-tabs { -webkit-app-region: no-drag; app-region: no-drag; }
+.office-window-dragging, .office-window-dragging * { cursor: grabbing !important; }
+
+.office-titlebar .brand { height: 40px; gap: 8px; padding: 0 14px; pointer-events: none; }
+.office-titlebar .brand-icon { width: 22px; height: 22px; border-radius: var(--so-radius-xs, 4px); background: transparent; }
+.office-titlebar .brand strong {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--so-ink, #1a1a1a);
+}
+
+.office-window-controls { display: flex; height: 40px; -webkit-app-region: no-drag; app-region: no-drag; }
+.office-window-controls button {
+  width: 46px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--so-text-secondary, #5d5b54);
+  font: 18px/1 "Segoe UI", sans-serif;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+.office-window-controls button:hover {
+  background: var(--so-hover, #f0eeec);
+  color: var(--so-ink, #1a1a1a);
+}
+.office-window-controls button[data-window-action="close"]:hover { background: #e03131; color: #ffffff; }
+.office-window-controls button:focus-visible { outline: 2px solid var(--so-accent, #0075de); outline-offset: -3px; }
+.office-window-controls svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.1; }
+
+nav.office-menubar {
+  height: 30px;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  flex-wrap: nowrap;
+  padding: 0 10px 2px;
+  background: var(--so-surface-soft, #fafaf9);
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.office-menu-host { position: relative; display: block; }
+.office-menubar > div > button,
+.office-menubar #file-menu-button {
+  height: 25px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: var(--so-radius-xs, 4px);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--so-text-secondary, #5d5b54);
+}
+.office-menubar > div > button:hover,
+.office-menubar > div > button[aria-expanded="true"] {
+  background: var(--so-hover, #f0eeec);
+  color: var(--so-ink, #1a1a1a);
+}
+.office-app-menu,
+.office-menubar #file-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 248px;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-md, 8px);
+  background: var(--so-surface, #ffffff);
+  box-shadow: var(--so-shadow-menu, 0 8px 24px -4px rgba(15, 15, 15, 0.10));
+  z-index: 45;
+}
+.office-app-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--so-radius-xs, 4px);
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--so-text, #37352f);
+  white-space: nowrap;
+}
+.office-app-menu button:is(:hover, :focus-visible) {
+  background: var(--so-hover, #f0eeec);
+  color: var(--so-ink, #1a1a1a);
+  outline: 0;
+}
+.office-app-menu button span { font-size: 11px; color: var(--so-stone, #a4a097); }
+.office-app-menu hr { border: 0; border-top: 1px solid var(--so-line-soft, #ede9e4); margin: 4px 6px; }
+
+@media (max-width: 760px) {
+  .app-header.office-shell { padding: 0; align-items: stretch; }
+  .office-titlebar .brand strong { font-size: 13px; }
+  .office-titlebar .brand { padding-left: 10px; }
+}

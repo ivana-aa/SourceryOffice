@@ -1,0 +1,23 @@
+#toolbar-area [data-item="btn-fontSize"] { min-width: 72px !important; }
+#toolbar-area .button-text-input--font-size { width: 66px !important; min-width: 52px; text-align: center; }
+#toolbar-area[data-office-image-selection] :is([data-item="btn-fontFamily"], [data-item="btn-fontSize"]) input::placeholder { color: transparent; }
+[data-item="btn-fontSize-option"] .toolbar-dropdown-option__label { min-width: 56px; }
+#toolbar-area { display: flex; align-items: center; gap: 6px; }
+.office-distribute-button {
+  flex: 0 0 auto;
+  align-self: center;
+  height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-sm, 6px);
+  background: var(--so-surface, #ffffff);
+  color: var(--so-text, #37352f);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.office-distribute-button:hover:not(:disabled) {
+  background: var(--so-hover, #f0eeec);
+  border-color: var(--so-line-strong, #c8c4be);
+  color: var(--so-ink, #1a1a1a);
+}

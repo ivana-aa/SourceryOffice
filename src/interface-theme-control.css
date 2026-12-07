@@ -1,0 +1,42 @@
+#toolbar-area[data-so-interface-theme-control] { display: flex; align-items: center; gap: 6px; }
+#toolbar-area[data-so-interface-theme-control] > div[id^="toolbar-"] { flex: 1 1 auto; min-width: 0; }
+#toolbar-area[data-so-interface-theme-control] > #so-interface-theme-slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  order: 1000;
+  flex: 0 0 34px;
+  min-width: 34px;
+  margin-left: auto;
+  align-self: stretch;
+  position: relative;
+  z-index: 11;
+  background: var(--so-surface, #ffffff);
+}
+html[data-so-theme] #so-interface-theme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--so-radius-sm, 6px);
+  background: transparent;
+  color: var(--so-text-secondary, #5d5b54);
+}
+html[data-so-theme] #so-interface-theme:hover {
+  background: var(--so-hover, #f0eeec);
+  color: var(--so-ink, #1a1a1a);
+}
+#so-interface-theme:focus-visible { outline: 2px solid var(--so-accent, #0075de); outline-offset: 1px; }
+#so-interface-theme svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media print { #so-interface-theme-slot { display: none !important; } }

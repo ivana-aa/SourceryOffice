@@ -1,0 +1,68 @@
+.paste-options {
+  position: fixed;
+  z-index: 1200;
+  font: 13px/1.4 var(--so-font-sans, "Inter", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif);
+  color: var(--so-text, #37352f);
+}
+.paste-options [hidden] { display: none !important; }
+.paste-options-trigger {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 27px;
+  min-width: 34px;
+  padding: 2px 7px;
+  background: var(--so-cream-bg, #f8f5e8);
+  border: 1px solid var(--so-line-strong, #c8c4be);
+  border-radius: var(--so-radius-sm, 6px);
+  box-shadow: var(--so-shadow-subtle, 0 1px 2px rgba(15, 15, 15, 0.04));
+  color: var(--so-text, #37352f);
+  cursor: pointer;
+}
+.paste-options-trigger span { font-size: 11px; }
+.paste-options-menu {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  min-width: 224px;
+  padding: 5px;
+  background: var(--so-surface, #ffffff);
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-md, 8px);
+  box-shadow: var(--so-shadow-menu, 0 8px 24px -4px rgba(15, 15, 15, 0.10));
+}
+.paste-options-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--so-radius-xs, 4px);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  font: inherit;
+}
+.paste-options-menu button:hover,
+.paste-options-menu button:focus-visible {
+  background: var(--so-hover, #f0eeec);
+  color: var(--so-ink, #1a1a1a);
+  outline: 2px solid var(--so-accent, #0075de);
+  outline-offset: -2px;
+}
+.paste-options-menu button[aria-checked=true] { background: var(--so-hover, #f0eeec); font-weight: 500; }
+.paste-options-menu button:disabled { opacity: 0.45; cursor: default; }
+.paste-options-menu kbd {
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-xs, 4px);
+  background: var(--so-surface-soft, #fafaf9);
+  color: var(--so-muted, #787671);
+  font: 11px/1.5 var(--so-font-mono, system-ui, sans-serif);
+  text-align: center;
+}

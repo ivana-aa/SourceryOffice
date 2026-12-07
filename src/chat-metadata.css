@@ -1,0 +1,10 @@
+.chat-message-timing {
+  display: block;
+  font-size: 11px;
+  color: var(--so-stone, #a4a097);
+  margin-top: 5px;
+  line-height: 1.45;
+  white-space: normal;
+}
+.agent-message .chat-quote-card { margin-top: 7px; }
+.task-duration { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--so-stone, #a4a097); }

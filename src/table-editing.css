@@ -1,0 +1,6 @@
+/* Editing chrome is excluded by capturePrintSnapshot's data-office-ui guard.
+   Browser/system printing is independently protected by this media rule. */
+[data-office-table-guides], [data-office-table-guides] * { pointer-events: none !important; user-select: none; }
+@media print {
+  [data-office-table-guides] { display: none !important; }
+}

@@ -1,0 +1,8 @@
+/* Only tables created by the validated native field adapter receive this mark. */
+[data-so-field-layout="true"] { table-layout: fixed; }
+[data-so-field-layout="true"] [data-so-field-cell="value"] { overflow-wrap: anywhere; }
+[data-so-field-layout="true"] .superdoc-line[data-so-field-cell="label"][data-so-field-alignment="distribute"] {
+  text-align: justify !important;
+  text-align-last: justify !important;
+  text-justify: inter-character;
+}

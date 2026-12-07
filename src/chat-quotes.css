@@ -1,0 +1,60 @@
+.chat-quote-drafts { display: grid; gap: 6px; margin: 6px 0; }
+.chat-quote-card {
+  position: relative;
+  border: 1px solid var(--so-line, #e5e3df);
+  border-radius: var(--so-radius-md, 8px);
+  padding: 8px 30px 8px 10px;
+  font-size: 12px;
+  background: var(--so-surface-soft, #fafaf9);
+  color: var(--so-text, #37352f);
+  white-space: normal;
+}
+.chat-quote-card details { margin: 4px 0 !important; }
+.chat-quote-card summary { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-quote-card blockquote {
+  margin: 6px 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--so-line-strong, #c8c4be);
+  color: var(--so-text-secondary, #5d5b54);
+  white-space: pre-wrap;
+  max-height: 200px;
+  overflow: auto;
+}
+.chat-quote-source {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--so-accent, #0075de);
+  padding: 0 !important;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chat-quote-source:disabled { opacity: 0.75; cursor: default; }
+.chat-quote-remove {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  border: 0;
+  border-radius: var(--so-radius-xs, 4px);
+  background: transparent;
+  color: var(--so-muted, #787671);
+  cursor: pointer;
+}
+.chat-quote-remove:hover { background: var(--so-hover, #f0eeec); color: var(--so-ink, #1a1a1a); }
+.chat-quote-stale { display: inline-block; margin-left: 7px; color: var(--so-warning-text, #9c4200); }
+.chat-quote-add {
+  position: fixed;
+  z-index: 20000;
+  border: 1px solid var(--so-line, #e5e3df);
+  background: var(--so-surface, #ffffff);
+  color: var(--so-ink, #1a1a1a);
+  box-shadow: var(--so-shadow-menu, 0 8px 24px -4px rgba(15, 15, 15, 0.10));
+  border-radius: var(--so-radius-md, 8px);
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chat-quote-add:hover { background: var(--so-hover, #f0eeec); }
+.chat-quote-add[hidden], .chat-quote-drafts[hidden] { display: none; }
+.chat-quote-source-highlight { outline: 2px solid var(--so-accent, #0075de); }

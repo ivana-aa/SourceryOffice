@@ -9,6 +9,8 @@ const JSZip = require('jszip');
 const { XMLParser } = require('fast-xml-parser');
 
 const root = path.resolve(__dirname, '../..');
+const installed = process.env.SO_ROBOT_INSTALLED_EXE;
+const expectedCommit = process.env.SO_ROBOT_SOURCE_COMMIT;
 const [scenario, reportDir] = process.argv.slice(2);
 const output = path.resolve(reportDir, scenario);
 const marker = 'ROBOT_EDIT_SENTINEL';
@@ -96,10 +98,16 @@ async function main() {
       if (/^(ELECTRON_RUN_AS_NODE|OFFICELAB_DEV_URL|SO_TEST_HIDDEN|.*(?:API_KEY|ACCESS_TOKEN|AUTH_TOKEN))$/i.test(key)) delete env[key];
     }
     application = await _electron.launch({
-      executablePath: require('electron'), args: [root, '--user-data-dir=' + profile, input,
+      executablePath: installed || require('electron'), args: [...(installed ? [] : [root]), '--user-data-dir=' + profile, input,
         '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
-        '--disable-backgrounding-occluded-windows'], cwd: root, env, timeout: 45000,
+      '--disable-backgrounding-occluded-windows'], cwd: installed ? path.dirname(installed) : root, env, timeout: 45000,
     });
+    if (installed) {
+      const identity = await application.evaluate(({ app }) => ({ packaged: app.isPackaged, exe: process.execPath, version: app.getVersion() }));
+      assert.equal(identity.packaged, true);
+      assert.equal(path.resolve(identity.exe).toLowerCase(), path.resolve(installed).toLowerCase());
+      assert.equal(identity.version, process.env.SO_ROBOT_INSTALLED_VERSION);
+    }
     await application.evaluate(({ BrowserWindow, dialog, screen }) => {
       globalThis.robotDialogs = { open: [], save: [], prompt: [], used: [] };
       dialog.showOpenDialog = async () => {
@@ -261,7 +269,8 @@ async function main() {
       await at('#sourcery-settings').click();
       await at('[data-settings-tab="license"]').click();
       assert.match(await at('#settings-license').innerText(), /AGPL-3\.0-only/);
-      assert.equal(await at('#settings-license code').innerText(), 'https://github.com/ivana-aa/SourceryOffice');
+      const repository = 'https://github.com/ivana-aa/SourceryOffice';
+      assert.equal(await at('#settings-license code').innerText(), expectedCommit ? `${repository}/tree/${expectedCommit}` : repository);
       await at('#settings-license summary').click();
       assert.match(await at('#settings-license pre').innerText(), /GNU AFFERO GENERAL PUBLIC LICENSE/i);
       await screenshot('license-notice');

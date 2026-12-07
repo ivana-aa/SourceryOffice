@@ -6,6 +6,8 @@ SourceryOffice 在 Electron 中编辑 DOCX。SuperDoc 负责文档排版和编�
 
 ## Windows 本地复跑
 
+Windows x64 安装包的构建、安装、卸载及对应源码交付见 [Windows 安装包](docs/WINDOWS-INSTALLER.md)。
+
 使用带桌面会话的 Windows x64、Node 24、npm 11、Python 3.12 和系统 .NET Framework C# 编译器。下列命令从本检出根目录运行。
 
 ```powershell

@@ -20,7 +20,8 @@ const {installNativeFloatingChat}=require('./native-floating-chat.cjs');
 const {createChatAttachmentStore}=require('./chat-attachments.cjs');
 const root = path.resolve(__dirname, '..');
 const configuredProfile = app.commandLine.getSwitchValue('user-data-dir');
-const profile = configuredProfile && path.isAbsolute(configuredProfile) ? configuredProfile : path.join(root, '.local/user-data');
+const profile = path.isAbsolute(configuredProfile) ? configuredProfile
+  : app.isPackaged ? path.join(app.getPath('appData'), 'SourceryOffice') : path.join(root, '.local/user-data');
 fs.mkdirSync(profile, { recursive: true });
 app.setPath('userData', profile);
 app.setName('SourceryOffice');

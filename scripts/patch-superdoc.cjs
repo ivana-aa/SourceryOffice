@@ -8,10 +8,11 @@ const { patches: cjkWrapPatches } = require('./superdoc-cjk-wrap.cjs');
 const { patches: pointerSelectionPatches } = require('./superdoc-pointer-selection.cjs');
 const { patches: tableFlowPatches } = require('./superdoc-table-flow.cjs');
 const { patches: virtualSpacerPatches } = require('./superdoc-virtual-spacers.cjs');
+const { converterPatches, measurePatches, gridUpgrades } = require('./superdoc-docx-fidelity.cjs');
+const eastAsianLayout = require('./superdoc-east-asian-layout.cjs');
 const root = path.resolve(__dirname, '..');
 const installed = path.join(root, 'node_modules/superdoc');
-const reviewedVersion = '1.47.6';
-if (JSON.parse(fs.readFileSync(path.join(installed, 'package.json'))).version !== reviewedVersion) throw new Error('Re-review SuperDoc geometry patch before changing the locked version');
+if (JSON.parse(fs.readFileSync(path.join(installed, 'package.json'))).version !== '1.47.6') throw new Error('Re-review SuperDoc geometry patch before changing the locked version');
 const before = 'return `${block.id}:table:${contentHash}${tableAttrsKey}`;';
 const marker = '/* OfficeLab: table geometry participates in the measure cache key. */';
 const after = marker + '\n' +
@@ -134,20 +135,37 @@ const patches = [{ before, after, marker }, {
     'if (shouldScrollIntoView && selection.toJSON?.().type !== "all") {\n\t\t\tconst head = activeEditor?.view?.state?.selection?.head ?? to;',
 }, ...cellSelectionPatches, ...cjkWrapPatches, ...require('./superdoc-cjk-justify.cjs').patches, ...pointerSelectionPatches, ...tableFlowPatches, ...virtualSpacerPatches];
 const chunks = path.join(installed, 'dist/chunks');
-const groups = [{ name: 'geometry and selection', patches, counts: { esm: 0, cjs: 0 } },
-  { name: 'font slots', patches: fontSlotsPatch.patches, counts: { esm: 0, cjs: 0 } }];
+const groups = [
+  { name: 'geometry and selection', patches: [...patches, ...measurePatches, ...eastAsianLayout.measurePatches], counts: { esm: 0, cjs: 0 } },
+  { name: 'import and flow projection', patches: [...fontSlotsPatch.patches, ...converterPatches, ...eastAsianLayout.converterPatches], counts: { esm: 0, cjs: 0 } },
+];
+// Function source retains its checkout line endings while the pinned bundle uses LF.
+const lf = value => value.replaceAll('\r\n', '\n');
 const pending = [];
 for (const name of fs.readdirSync(chunks)) {
   if (!/\.(es\.js|cjs)$/.test(name)) continue;
   const file = path.join(chunks, name);
   const source = fs.readFileSync(file, 'utf8');
   const kind = name.endsWith('.es.js') ? 'esm' : 'cjs';
-  let updated = source;
-  for(const migration of require('./superdoc-cjk-wrap.cjs').upgrades??[])if(updated.includes(migration.before)){if(updated.split(migration.before).length!==2)throw new Error('Ambiguous CJK patch upgrade');updated=updated.replace(migration.before,migration.after);}
+  let updated = lf(source);
+  let patchedGroup = false;
+  const upgrades = [...require('./superdoc-cjk-wrap.cjs').upgrades, ...fontSlotsPatch.upgrades, ...gridUpgrades];
+  for (const migration of upgrades) {
+    const previous = lf(migration.before), next = lf(migration.after);
+    if (updated.includes(next) || !updated.includes(previous)) continue;
+    if (updated.split(previous).length !== 2) throw new Error('Ambiguous SuperDoc patch upgrade in ' + name);
+    updated = updated.replace(previous, next);
+  }
   for (const group of groups) {
-    if (!group.patches.some(patch => updated.includes(patch.marker) || updated.includes(patch.before))) continue;
+    if (!group.patches.some(patch => updated.includes(patch.marker) || updated.includes(lf(patch.before)))) continue;
+    patchedGroup = true;
     for (const template of group.patches) {
-      const patch=kind==='cjs'&&template.beforeCjs?{...template,before:template.beforeCjs,after:template.afterCjs}:template;
+      const useCjs = kind === 'cjs' && template.beforeCjs;
+      const patch = {
+        marker: template.marker,
+        before: lf(useCjs ? template.beforeCjs : template.before),
+        after: lf(useCjs ? template.afterCjs : template.after),
+      };
       if (updated.includes(patch.marker)) {
         if (updated.split(patch.after).length !== 2 || updated.replace(patch.after, '').includes(patch.before)) throw new Error('SuperDoc patch has drifted in ' + name + ': ' + patch.marker);
       } else {
@@ -157,9 +175,9 @@ for (const name of fs.readdirSync(chunks)) {
     }
     group.counts[kind]++;
   }
-  if (updated !== source) pending.push({ file, updated });
+  if (patchedGroup && updated !== source) pending.push({ file, updated });
 }
 for (const group of groups) if (group.counts.esm !== 1 || group.counts.cjs !== 1) throw new Error('Expected one ESM and one CommonJS SuperDoc build for ' + group.name + '; found ' + JSON.stringify(group.counts));
 // Validate every complete module group before writing any of them.
 for (const { file, updated } of pending) fs.writeFileSync(file, updated);
-console.log(`SuperDoc ${reviewedVersion} geometry, selection and font-slot patches verified (4 module builds).`);
+console.log('SuperDoc 1.47.6 layout, selection and import patches verified (4 module builds).');

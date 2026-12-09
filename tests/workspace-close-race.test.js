@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 import { randomUUID } from 'node:crypto';
 import { createFileController } from '../src/file-controller.js';
 import { toolbarTexts } from '../src/ui-language.js';
+import { REPLACED_TOOLBAR_ITEMS } from '../src/format-library-ui.js';
 
 const main = await fs.readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const source = (start, end) => main.slice(main.indexOf(start), main.indexOf(end, main.indexOf(start)));
@@ -48,9 +49,9 @@ function fixture({ lastDocument = false } = {}) {
     return record;
   }
   const old = record('dirty.docx', true), other = record('other.docx');
-  scope = { document, crypto: { randomUUID }, Blob, Uint8Array, setTimeout, clearTimeout, queueMicrotask, toolbarTexts,
+  scope = { document, crypto: { randomUUID }, Blob, Uint8Array, setTimeout, clearTimeout, queueMicrotask, toolbarTexts, REPLACED_TOOLBAR_ITEMS,
     loading: false, operationBusy: false, openingNew: false, closingWorkspace: false, closingRecord: false,
-    tableDrawing: adapter, formatPanel: adapter, pasteOptions: adapter, highlightMemory: adapter, basicWorkbench: adapter, imageContext: adapter,imageResize:adapter,imageMove:adapter,tableEditing:adapter,tableResize:adapter,agentPanel:adapter,typographyUi:adapter,
+    tableDrawing: adapter, formatPanel: adapter, pasteOptions: adapter, highlightMemory: adapter, basicWorkbench: adapter, imageContext: adapter,imageResize:adapter,imageMove:adapter,tableEditing:adapter,tableResize:adapter,agentPanel:adapter,typographyUi:adapter,formatLibraryUi:adapter,
     fieldLayout:{attachFieldLayoutInput:()=>()=>{}},
     workspaceReady: true, externalPending: false, externalRunning: false, activeRecord: old, engine: old.engine,
     currentHost: old.host, currentToolbar: old.toolbar, fileController: old.controller, session: old.session,

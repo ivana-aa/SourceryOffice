@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session, safeStorage, clipboard, ClipboardItem, nativeImage,screen } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session, safeStorage, clipboard, ClipboardItem, nativeImage, screen, nativeTheme } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createWorkspaceFiles } = require('./workspace-files.cjs');
@@ -18,9 +18,13 @@ const {createDocumentRenderer}=require('./document-render.cjs');
 const {windowChromeOptions,installWindowChrome}=require('./window-chrome.cjs');
 const {installNativeFloatingChat}=require('./native-floating-chat.cjs');
 const {createChatAttachmentStore}=require('./chat-attachments.cjs');
+const {createStartupThemeStore}=require('./startup-theme.cjs');
+const {createFormatLibraryStore}=require('./format-library-store.cjs');
+const {createFormatLibraryAi}=require('./format-library-ai.cjs');
 const root = path.resolve(__dirname, '..');
 const configuredProfile = app.commandLine.getSwitchValue('user-data-dir');
-const profile = configuredProfile && path.isAbsolute(configuredProfile) ? configuredProfile : path.join(root, '.local/user-data');
+const profile = path.isAbsolute(configuredProfile) ? configuredProfile
+  : app.isPackaged ? path.join(app.getPath('appData'), 'SourceryOffice') : path.join(root, '.local/user-data');
 fs.mkdirSync(profile, { recursive: true });
 app.setPath('userData', profile);
 app.setName('SourceryOffice');
@@ -90,19 +94,33 @@ async function createWindow() {
       return safeStorage.decryptString(bytes);
     },
   });
+  const startupThemeStore = createStartupThemeStore({ filePath: path.join(profile, 'ui-theme.json'), nativeTheme });
+  const initialTheme = startupThemeStore.read();
   protocol.handle('app', createAssetHandler(root));
   window = new BrowserWindow({
     title: 'SourceryOffice · DOCX', width: 1500, height: 1020, minWidth: 500, minHeight: 420,
-    backgroundColor: '#f4f6fa', show: false,
     ...windowChromeOptions,
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false,backgroundThrottling:!hiddenInspection },
+    backgroundColor: initialTheme.backgroundColor,
+    show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), additionalArguments: startupThemeStore.additionalArguments(), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false,backgroundThrottling:!hiddenInspection },
   });
   installWindowChrome({window,ipcMain,isTrustedSender:trusted,getCursorPosition:()=>screen.getCursorScreenPoint()});
   const attachmentStore=createChatAttachmentStore({nativeImage});
   const fontOutlines=require('./font-outlines.cjs').createFontOutlinesService();
   const prepareFonts=require('./font-window.cjs').createFontWindowSetup(fontOutlines);
   handle('office:font-outlines',()=>fontOutlines.load());
-  installNativeFloatingChat({window,ipcMain,createWindow:options=>new BrowserWindow(options),preloadPath:path.join(__dirname,'native-floating-chat-preload.cjs'),pageURL:new URL('floating-chat.html',pageURL).href,isTrustedSender:trusted,getCursorPosition:()=>screen.getCursorScreenPoint(),getDisplayBounds:bounds=>screen.getDisplayMatching(bounds).workArea,hiddenInspection,onAttachmentDrop:async value=>{window.webContents.send('office:chat-attachments',{scope:value.scope,batchId:value.batchId,pending:true,count:value.paths?.length??0});const result=value.clipboard?await attachmentStore.ingestClipboard({scope:value.scope,batchId:value.batchId},clipboard):await attachmentStore.ingest(value);window.webContents.send('office:chat-attachments',result);return{ok:true};}});
+  handle('office:interface-theme',value=>{
+    if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>key!=='theme')||!['system','light','dark'].includes(value.theme))throw new Error('界面主题参数无效');
+    const next=startupThemeStore.write(value.theme);
+    if(window&&!window.isDestroyed())window.setBackgroundColor(next.backgroundColor);
+    return next;
+  });
+  const onSystemThemeUpdated=()=>{
+    const current=startupThemeStore.current();
+    if(current.theme==='system'&&window&&!window.isDestroyed())window.setBackgroundColor(current.backgroundColor);
+  };
+  nativeTheme.on('updated',onSystemThemeUpdated);
+  installNativeFloatingChat({window,ipcMain,createWindow:options=>new BrowserWindow(options),preloadPath:path.join(__dirname,'native-floating-chat-preload.cjs'),pageURL:new URL('floating-chat.html',pageURL).href,isTrustedSender:trusted,getCursorPosition:()=>screen.getCursorScreenPoint(),getDisplayBounds:bounds=>screen.getDisplayMatching(bounds).workArea,getBackgroundColor:()=>startupThemeStore.current().backgroundColor,hiddenInspection,onAttachmentDrop:async value=>{window.webContents.send('office:chat-attachments',{scope:value.scope,batchId:value.batchId,pending:true,count:value.paths?.length??0});const result=value.clipboard?await attachmentStore.ingestClipboard({scope:value.scope,batchId:value.batchId},clipboard):await attachmentStore.ingest(value);window.webContents.send('office:chat-attachments',result);return{ok:true};}});
   const files = createWorkspaceFiles({ backupDir: path.join(profile, 'recovery'), dialogs: {
     open: async () => {
       const result = await dialog.showOpenDialog(window, { title: '打开 DOCX', filters: [{ name: 'Word 文档', extensions: ['docx'] }], properties: ['openFile'] });
@@ -170,6 +188,12 @@ async function createWindow() {
   handle('office:format-configure', settings => {documentAgent.cancelAll();return formatModel.configure(settings);});
   handle('office:format-suggest', context => formatModel.suggest(context));
   handle('office:format-cancel', () => { formatModel.cancel(); return { ok: true }; });
+  const formatLibraryStore = createFormatLibraryStore({ filePath: path.join(profile, 'format-library.json') });
+  const formatLibraryAi = createFormatLibraryAi({ formatModel, getDocumentAgent: () => documentAgent });
+  handle('office:format-library-list', () => formatLibraryStore.list());
+  handle('office:format-library-save', value => formatLibraryStore.save(value));
+  handle('office:format-library-remove', value => formatLibraryStore.remove(value));
+  handle('office:format-library-generate', value => formatLibraryAi.generate(value));
   handle('office:unsaved-prompt', async context => {
     if (!context || typeof context.name !== 'string' || context.name.length > 200 || !['open', 'sample', 'close'].includes(context.reason)) throw new Error('未保存提示参数无效');
     const result = await dialog.showMessageBox(window, { type: 'question', title: '尚未保存',
@@ -208,9 +232,39 @@ async function createWindow() {
   window.webContents.on('will-attach-webview', event => event.preventDefault());
   window.webContents.on('will-prevent-unload', event => { if (allowClose) event.preventDefault(); });
   window.webContents.on('render-process-gone', (_event, details) => { formatModel.cancel(); documentAgent?.cancelAll(); log(`renderer gone: ${details.reason}`); allowClose = true; });
-  window.on('closed', () => {formatModel.cancel();documentAgent?.close();});
+  let readyToShow = false;
+  let uiReady = false;
+  let windowShown = false;
+  let showFallbackTimer = null;
+  function revealWindow(reason) {
+    if (windowShown || !window || window.isDestroyed()) return;
+    windowShown = true;
+    clearTimeout(showFallbackTimer);
+    showFallbackTimer = null;
+    const current = startupThemeStore.current();
+    window.setBackgroundColor(current.backgroundColor);
+    log(`startup-reveal reason=${reason} theme=${current.theme} resolved=${current.resolvedTheme} bg=${current.backgroundColor}`);
+    if (!hiddenInspection) window.show();
+  }
+  const onUiReady = event => {
+    if (!trusted(event)) return;
+    uiReady = true;
+    if (readyToShow) revealWindow('ui-ready');
+  };
+  ipcMain.on('office:ui-ready', onUiReady);
+  window.on('closed', () => {
+    clearTimeout(showFallbackTimer);
+    ipcMain.removeListener('office:ui-ready', onUiReady);
+    nativeTheme.off('updated', onSystemThemeUpdated);
+    formatModel.cancel();
+    documentAgent?.close();
+  });
   window.on('close', event => { if (!allowClose) { event.preventDefault(); command('close'); } });
-  window.once('ready-to-show', () => {if(!hiddenInspection)window.show();});
+  window.once('ready-to-show', () => {
+    readyToShow = true;
+    if (uiReady) revealWindow('ready-to-show');
+    else showFallbackTimer = setTimeout(() => revealWindow('ready-to-show-fallback'), 1500);
+  });
   window.webContents.on('did-start-loading',()=>{ready=false;});
   window.webContents.on('did-finish-load', () => {
     ready = true;

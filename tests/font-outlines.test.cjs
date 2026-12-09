@@ -23,9 +23,9 @@ test('corrupt tables, duplicated records and non-outline/unknown inputs fail clo
  const duplicate=Buffer.from(f);duplicate.write('head',28,4,'ascii');assert.throws(()=>fonts.extractOutlineFace(duplicate),/duplicate/i);
  const missing=Buffer.from(f);missing.write('xxxx',28,4,'ascii');assert.throws(()=>fonts.extractOutlineFace(missing),/outline/i);
 });
-test('service reads only the installed SimSun path, caches bytes and exposes punctuation faces without accepting a document path',async()=>{
+test('service reads only the installed SimSun path, caches bytes and exposes outline faces without accepting a document path',async()=>{
  assert.equal(typeof fonts?.createFontOutlinesService,'function');let reads=0;const f=fixture({ttc:true}),service=fonts.createFontOutlinesService({platform:'win32',systemRoot:'C:\\Windows',readFile:async path=>{reads++;assert.equal(path,'C:\\Windows\\Fonts\\simsun.ttc');return f.buffer;}});
- const first=await service.load(),second=await service.load();assert.equal(reads,1);assert.strictEqual(first,second);assert.deepEqual(first.faces[0].families,['SimSun','宋体']);assert.equal(first.faces[0].unicodeRange,'U+3000-303F');assert.ok(first.faces[0].data instanceof Uint8Array);
+ const first=await service.load(),second=await service.load();assert.equal(reads,1);assert.strictEqual(first,second);assert.deepEqual(first.faces[0].families,['SimSun','宋体']);assert.equal(first.faces[0].unicodeRange,'U+0-10FFFF');assert.ok(first.faces[0].data instanceof Uint8Array);
  await assert.rejects(()=>service.load('D:/arbitrary.docx'),/argument/i);
 });
 test('missing Windows font or a different platform leaves the system font available',async()=>{

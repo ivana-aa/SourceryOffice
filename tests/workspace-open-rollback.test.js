@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { JSDOM } from 'jsdom';
 import {toolbarTexts} from '../src/ui-language.js';
+import { REPLACED_TOOLBAR_ITEMS } from '../src/format-library-ui.js';
 
 const require = createRequire(import.meta.url);
 const { createWorkspaceFiles } = require('../desktop/workspace-files.cjs');
@@ -49,14 +50,14 @@ async function fixture({ importFails = false, existing = false } = {}) {
   let newIdentity = null, activationCalls = 0, createdCandidate = null;
   const integration = { setEditor() {} };
   const scope = {
-    document, crypto: { randomUUID }, Blob, Uint8Array, setTimeout, clearTimeout, toolbarTexts,
+    document, crypto: { randomUUID }, Blob, Uint8Array, setTimeout, clearTimeout, toolbarTexts, REPLACED_TOOLBAR_ITEMS,
     loading: false, operationBusy: false, tableDrawing: null, closingWorkspace: false,
     activeRecord: old, engine: old.engine, currentHost: old.host, currentToolbar: old.toolbar,
     session: old.session, fileController: old.controller, documentName: old.name, dirty: true, pendingId: null,
     documents, $, refresh() {}, renderTabs() {}, publishState() {}, invalidate() {},
     detachImeAnchor() {}, attachImeAnchor: () => () => {},
     formatPanel: integration, basicWorkbench: integration, pasteOptions: integration, highlightMemory: integration,
-    agentPanel:integration,typographyUi:integration,imageResize:integration,imageMove:integration,tableEditing:integration,tableResize:integration,fieldLayout:{attachFieldLayoutInput:()=>()=>{}},
+    agentPanel:integration,typographyUi:integration,formatLibraryUi:integration,imageResize:integration,imageMove:integration,tableEditing:integration,tableResize:integration,fieldLayout:{attachFieldLayoutInput:()=>()=>{}},
     desktop: {
       async unsaved(name) { newIdentity = await files.unsaved(name); return newIdentity; },
       release: request => files.release(request),

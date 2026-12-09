@@ -4,7 +4,7 @@
 
 SourceryOffice 是一款开源的 Windows 文档编辑器。打开已有的 `.docx`，就能在同一个窗口里编辑正文、请 AI 提出修改、查看修改前后的内容。采纳后可以继续编辑或撤销，最后保存为 DOCX，或预览并导出 PDF。
 
-[下载 Windows x64 安装包](https://github.com/ivana-aa/SourceryOffice/releases/download/v0.1.0/SourceryOffice-0.1.0-Setup-win-x64.exe) · [查看 v0.1.0 发布说明、校验值及对应源码](https://github.com/ivana-aa/SourceryOffice/releases/tag/v0.1.0)
+[下载 Windows x64 安装包](https://github.com/ivana-aa/SourceryOffice/releases/download/v0.2.0/SourceryOffice-0.2.0-Setup-win-x64.exe) · [查看 v0.2.0 发布说明、校验值及对应源码](https://github.com/ivana-aa/SourceryOffice/releases/tag/v0.2.0)
 
 ## 可以用它做什么
 
@@ -12,6 +12,7 @@ SourceryOffice 是一款开源的 Windows 文档编辑器。打开已有的 `.do
 | --- | --- |
 | 修改已经排版的报告 | 打开原报告，请助手精简指定段落。核对修改前后的内容，再决定是否采纳。 |
 | 边写边对照材料 | 用多文档标签切换底稿和参考文档，在独立草稿区整理思路，再回到正文编辑。 |
+| 在文档间复用排版 | 在格式库中提取、保存和应用常用段落或字符格式。 |
 | 提交前检查成稿 | 查找替换统一术语，另存一份 DOCX，预览并导出 PDF。 |
 
 ## 第一次试用
@@ -38,6 +39,8 @@ npm run desktop
 ```
 
 桌面应用基于 Electron，使用 SuperDoc 编辑 DOCX，使用 Tiptap 提供独立草稿区。Electron 安装脚本下载锁定版本的二进制。依赖安装与构建会核对并应用仓库内的 SuperDoc 补丁，再从锁定的内核包生成操作目录。构建输出位于 `dist/`。也可以运行 `Start-SourceryOffice.cmd` 启动桌面应用，或运行 `npm start` 启动浏览器模式。
+
+[Windows x64 安装器构建及对应源码](docs/WINDOWS-INSTALLER.md)
 
 ## 开发与验证
 

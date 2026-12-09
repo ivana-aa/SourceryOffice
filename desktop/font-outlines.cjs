@@ -1,5 +1,5 @@
-// Use the installed font's own outlines for CJK punctuation. SimSun's 12/13px
-// embedded bitmap bearings raise U+3002 relative to its unchanged vector glyph.
+// Use the installed font's own outlines and fractional advance widths.
+// SimSun's embedded bitmap strikes round advances at small point sizes.
 // Font bytes stay in this process/its trusted renderer; none are shipped/saved.
 const fs=require('node:fs/promises'),path=require('node:path');
 const droppedTables=new Set(['EBDT','EBLC','EBSC','DSIG']);
@@ -35,7 +35,7 @@ function createFontOutlinesService({platform=process.platform,systemRoot=process
   if(args.length)throw Error('Font outlines does not accept arguments');
   if(!cached)cached=(async()=>{
    if(platform!=='win32')return{version:1,faces:[]};
-   try{const installed=await readFile(path.win32.join(systemRoot,'Fonts','simsun.ttc')),data=extractOutlineFace(installed);return{version:1,faces:[{families:['SimSun','宋体'],unicodeRange:'U+3000-303F',data:new Uint8Array(data)}]};}
+   try{const installed=await readFile(path.win32.join(systemRoot,'Fonts','simsun.ttc')),data=extractOutlineFace(installed);return{version:1,faces:[{families:['SimSun','宋体'],unicodeRange:'U+0-10FFFF',data:new Uint8Array(data)}]};}
    catch{return{version:1,faces:[]};}
   })();
   return cached;

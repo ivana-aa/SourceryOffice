@@ -5,6 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SourceryOffice · DOCX</title>
     <link rel="icon" href="/ui/document.svg" type="image/svg+xml" />
+    <style id="so-startup-theme-style">
+      html { background: #f6f5f4; color: #37352f; color-scheme: light; }
+      body, #app, #viewport { margin: 0; background: #f6f5f4; color: #37352f; }
+      .brand-icon { width: 18px; height: 18px; display: block; }
+      .office-titlebar { display: flex; align-items: center; height: 34px; padding: 0 12px; gap: 8px; }
+      .office-titlebar .brand { display: flex; align-items: center; gap: 8px; }
+      .office-menubar { display: flex; align-items: center; gap: 4px; padding: 2px 10px; }
+      .app-header, .office-titlebar, .office-menubar, .document-heading, .workspace-tools, .statusbar { background: #fafaf9; color: #37352f; border-color: #e5e3df; }
+      #toolbar-area, #opening, .workspace-drawer { background: #ffffff; color: #37352f; border-color: #e5e3df; }
+      html[data-so-theme="dark"] { background: #191919; color: #dfddd8; color-scheme: dark; }
+      html[data-so-theme="dark"] body,
+      html[data-so-theme="dark"] #app,
+      html[data-so-theme="dark"] #viewport { background: #191919; color: #dfddd8; }
+      html[data-so-theme="dark"] .app-header,
+      html[data-so-theme="dark"] .office-titlebar,
+      html[data-so-theme="dark"] .office-menubar,
+      html[data-so-theme="dark"] .document-heading,
+      html[data-so-theme="dark"] .workspace-tools,
+      html[data-so-theme="dark"] .statusbar { background: #1c1c1c; color: #dfddd8; border-color: #32322f; }
+      html[data-so-theme="dark"] #toolbar-area,
+      html[data-so-theme="dark"] #opening,
+      html[data-so-theme="dark"] .workspace-drawer { background: #202020; color: #dfddd8; border-color: #32322f; }
+    </style>
+    <script src="/startup-theme.js"></script>
   </head>
   <body>
     <div id="app">

@@ -30,7 +30,10 @@ export function attachSourceryShell({document,preferences,format,agent,memory,ho
   licenseTab.type='button';licenseTab.dataset.settingsTab='license';licenseTab.dataset.soLabel='projectLicense';
   licenseTab.setAttribute('aria-pressed','false');settings.querySelector('nav').append(licenseTab);
   const section=document.createElement('section');section.id='settings-license';section.hidden=true;
-  section.innerHTML='<h3 data-so-label="projectLicense"></h3><p data-so-label="projectLicenseNotice"></p><p data-so-label="thirdPartyNotice"></p><p><span data-so-label="sourceCode"></span> <code>https://github.com/ivana-aa/SourceryOffice</code></p><details><summary>GNU AGPL v3</summary><pre></pre></details>';
+  section.innerHTML='<h3 data-so-label="projectLicense"></h3><p data-so-label="projectLicenseNotice"></p><p data-so-label="thirdPartyNotice"></p><p><span data-so-label="sourceCode"></span> <code></code></p><details><summary>GNU AGPL v3</summary><pre></pre></details>';
+  const repository='https://github.com/ivana-aa/SourceryOffice';
+  const releaseCommit=import.meta.env?.VITE_SOURCERYOFFICE_SOURCE_COMMIT;
+  section.querySelector('code').textContent=/^[0-9a-f]{40}$/.test(releaseCommit) ? `${repository}/tree/${releaseCommit}` : repository;
   section.querySelector('pre').textContent=licenseText;
   settings.querySelector('.settings-content').insertBefore(section,$('settings-status'));
  }

@@ -1,5 +1,5 @@
-import { SuperDoc } from 'superdoc';
 import projectLicense from '../LICENSE?raw';
+import { SuperDoc } from 'superdoc';
 import {installFontOutlines} from './font-outlines.js';
 import 'superdoc/style.css';
 import { createSession } from './session.js';
@@ -33,6 +33,7 @@ import {attachModuleToolbar} from './module-toolbar.js';
 import {attachInterfaceThemeControl} from './interface-theme-control.js';
 import {createDocumentReview} from './document-review.js';
 import {attachTypographyUi} from './typography-ui.js';
+import {attachFormatLibraryUi,REPLACED_TOOLBAR_ITEMS} from './format-library-ui.js';
 import {attachSourceryShell} from './sourcery-shell.js';
 import {createActionRegistry} from './action-registry.js';
 import {attachTableEditing} from './table-editing.js';
@@ -64,6 +65,7 @@ import './document-statistics.css';
 import './status-zoom.css';
 import './module-toolbar.css';
 import './interface-theme-control.css';
+import './format-library-ui.css';
 
 const $ = id => document.getElementById(id);
 let engine = null;
@@ -87,8 +89,11 @@ let tableEditing = null;
 let tableResize = null;
 let documentStatistics = null;
 let statusZoom = null;
-let agentPanel=null,typographyUi=null,handleDesktopCommand=null,executeDesktopCommand=null,memoryStore=null,sourceryUi=null;
+let agentPanel=null,typographyUi=null,formatLibraryUi=null,handleDesktopCommand=null,executeDesktopCommand=null,memoryStore=null,sourceryUi=null;
 const sourceryPreferences=createSourceryPreferences(window.localStorage);
+if(!window.localStorage.getItem('sourceryoffice.settings.v1')&&window.officeDesktop?.startupTheme?.persisted){
+  try{sourceryPreferences.set({theme:window.officeDesktop.startupTheme.theme});}catch{}
+}
 const appSessionId=crypto.randomUUID();
 function memoryContext(owner=activeRecord){const name=owner?.fileState?.path;return{projectId:name?name.replace(/[\\/][^\\/]+$/,''):'unsaved',sessionId:appSessionId,documentId:name??owner?.id??'none'};}
 let memoryOwner='';
@@ -201,7 +206,7 @@ function activateRecord(record,{internal=false}={}) {
   detachImeAnchor=attachImeAnchor(engine.activeEditor);formatPanel?.setEditor(engine.activeEditor);
   basicWorkbench?.setEditor(engine.activeEditor);pasteOptions?.setEditor(engine.activeEditor);highlightMemory?.setEditor(engine.activeEditor);
   tableDrawing?.setEditor(engine.activeEditor);imageContext?.setEditor(engine.activeEditor);imageResize?.setEditor(engine.activeEditor);imageMove?.setEditor(engine.activeEditor);tableEditing?.setEditor(engine.activeEditor);tableResize?.setEditor(engine.activeEditor);
-  agentPanel?.setEditor(engine.activeEditor);typographyUi?.setEditor(engine.activeEditor);
+  agentPanel?.setEditor(engine.activeEditor);typographyUi?.setEditor(engine.activeEditor);formatLibraryUi?.setEditor(engine.activeEditor);
   syncMemory();
   requestAnimationFrame(()=>{if(activeRecord===record){if(!closingWorkspace)engine.activeEditor.presentationEditor.focus();$('viewport').scrollTo(record.scrollLeft,record.scrollTop);}});
   publishState();refresh();
@@ -220,7 +225,7 @@ async function closeRecord(record) {
   if(desktop)await desktop.release({token:record.controller.status().token});
   const index=documents.indexOf(record);documents.splice(index,1);detachImeAnchor();formatPanel?.setEditor(null);pasteOptions?.setEditor(null);highlightMemory?.setEditor(null);basicWorkbench?.setEditor(null);
   tableDrawing?.setEditor(null);imageContext?.setEditor(null);imageResize?.setEditor(null);imageMove?.setEditor(null);tableEditing?.setEditor(null);tableResize?.setEditor(null);
-  agentPanel?.setEditor(null);typographyUi?.setEditor(null);
+  agentPanel?.setEditor(null);typographyUi?.setEditor(null);formatLibraryUi?.setEditor(null);
   record.dispose();record.engine.destroy();record.host.remove();record.toolbar.remove();
   activeRecord=null;engine=null;currentHost=null;currentToolbar=null;fileController=null;dirty=false;pendingId=null;
   if(documents.length)activateRecord(documents[Math.min(index,documents.length-1)],{internal:true});
@@ -310,7 +315,7 @@ async function openDocument(file, name, { activate, record: recordValue } = {}) 
         documentMode: 'editing', telemetry: { enabled: false },
         // 当前锁定版本的导入批注富文本存在旧缓存优先导出问题。
         // 本轮保留原有批注，禁用尚未可靠验收的批注编辑界面。
-        modules: { comments: false,toolbar:{excludeItems:['documentMode'],texts:toolbarTexts('zh-CN')} },
+        modules: { comments: false,toolbar:{excludeItems:['documentMode',...REPLACED_TOOLBAR_ITEMS],texts:toolbarTexts('zh-CN')} },
         user: { name: 'SourceryOffice 用户' },
         onReady: () => resolve(),
         onContentError: ({ error }) => reject(error instanceof Error ? error : new Error(String(error))),
@@ -560,6 +565,9 @@ attachFileDrop({host:desktop,notify:(message,error)=>{notify(message,error);reco
   onQueued:()=>{externalPending=true;return drainExternal();}});
 const uiLanguage=attachUiLanguage({document,toolbar:$('toolbar-area')});
 typographyUi=attachTypographyUi({document,toolbar:$('toolbar-area'),getEditor:()=>engine?.activeEditor,getToolbar:()=>engine?.toolbar});
+formatLibraryUi=attachFormatLibraryUi({document,toolbar:$('toolbar-area'),getEditor:()=>engine?.activeEditor,getToolbar:()=>engine?.toolbar,host:desktop,storage:window.localStorage,
+  isBusy:()=>loading||operationBusy||openingNew||closingWorkspace||closingRecord||Boolean(tableDrawing?.active)||Boolean(fileController?.status().busy),
+  notify,record,locale:sourceryPreferences.get().locale});
 attachWindowDrag({document,host:desktop});
 attachDocumentTabReorder({container:$('document-tabs'),onReorder(ids){
   const byId=new Map(documents.map(item=>[item.id,item]));
@@ -578,13 +586,13 @@ tableEditing=attachTableEditing({getEditor:()=>engine?.activeEditor,container:$(
 tableResize=attachTableResize({getEditor:()=>engine?.activeEditor,container:$('documents'),notify,record,
   isBusy:()=>loading||operationBusy||openingNew||closingWorkspace||closingRecord||Boolean(tableDrawing?.active)||Boolean(imageResize?.active)||Boolean(imageMove?.active)||Boolean(fileController?.status().busy)});
 documentStatistics=attachDocumentStatistics({getEditor:()=>engine?.activeEditor,viewport:$('viewport'),container:$('documents'),pageLabel:$('page-statistics'),wordLabel:$('word-statistics')});
-sourceryUi=attachSourceryShell({document,preferences:sourceryPreferences,format:formatPanel,agent:agentPanel,memory:memoryStore,host:desktop,licenseText:projectLicense,onLocale:locale=>uiLanguage.setLocale(locale),notify});
-attachInterfaceThemeControl({document,preferences:sourceryPreferences});
+sourceryUi=attachSourceryShell({document,preferences:sourceryPreferences,format:formatPanel,agent:agentPanel,memory:memoryStore,host:desktop,licenseText:projectLicense,onLocale:locale=>{uiLanguage.setLocale(locale);formatLibraryUi?.setLocale(locale);},notify});
+attachInterfaceThemeControl({document,preferences:sourceryPreferences,host:desktop});
 sourceryUi.modules=attachModuleToolbar({document});
-// The restore button belongs to the live rail but is shown only while Find is minimized.
 $('office-actions').append($('office-find-restore'));
+if(desktop?.notifyUiReady)requestAnimationFrame(()=>desktop.notifyUiReady());
 window.addEventListener('so-chat-dock-changed',event=>{document.querySelector('main').dataset.reviewSide=event.detail?.mode==='left'?'right':'left';});
-if(new URLSearchParams(location.search).has('test'))Object.defineProperty(window.officeDemo,'actions',{value:actionRegistry});
+if(new URLSearchParams(location.search).has('test')){Object.defineProperty(window.officeDemo,'actions',{value:actionRegistry});Object.defineProperty(window.officeDemo,'formatLibrary',{value:formatLibraryUi});}
 attachDocumentShortcuts({document,getEditor:()=>engine?.activeEditor,acceptSuggestion:()=>formatPanel.acceptSuggestion(),dismissSuggestion:()=>formatPanel.dismissSuggestion(),
   isBusy:()=>loading||operationBusy||openingNew||closingWorkspace||closingRecord||Boolean(tableDrawing?.active)||Boolean(fileController?.status().busy)});
 Promise.resolve(agentPanel.ready).then(()=>{if(sourceryUi.enabled&&desktop)void agentPanel.connect().catch(error=>notify(error.message,true));});

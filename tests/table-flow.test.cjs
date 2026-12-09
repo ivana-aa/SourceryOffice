@@ -99,12 +99,15 @@ test('embedded fragments expose native scaled resize boundaries and preserve par
 });
 test('table flow patches match both pinned module builds without ambiguous anchors or marker drift', () => {
   const {patches} = require('../scripts/superdoc-table-flow.cjs');
+  const normalized = patches.map(({ marker, before, after }) => ({
+    marker, before: before.replaceAll('\r\n', '\n'), after: after.replaceAll('\r\n', '\n'),
+  }));
   for (const name of ['src-CQEXB2cH.es.js','src-Di7_QZiy.cjs']) {
-    let input = fs.readFileSync(path.join(__dirname,'../node_modules/superdoc/dist/chunks',name),'utf8');
-    for (const patch of patches) {
+    let input = fs.readFileSync(path.join(__dirname,'../node_modules/superdoc/dist/chunks',name),'utf8').replaceAll('\r\n', '\n');
+    for (const patch of normalized) {
       if (input.includes(patch.marker)) assert.equal(input.split(patch.after).length-1,1,name+': '+patch.marker);
       else { assert.equal(input.split(patch.before).length-1,1,name+': '+patch.marker); input=input.replace(patch.before,patch.after); }
     }
-    for (const patch of patches) assert.equal(input.split(patch.after).length-1,1,name+': '+patch.marker);
+    for (const patch of normalized) assert.equal(input.split(patch.after).length-1,1,name+': '+patch.marker);
   }
 });

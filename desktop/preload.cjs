@@ -2,6 +2,17 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 // 草稿 iframe 没有文件能力；页面看不到 ipcRenderer 或通用 invoke。
 if (process.isMainFrame) {
+  const startupArg = prefix => {
+    const entry = process.argv?.find(item => typeof item === 'string' && item.startsWith(prefix));
+    return entry ? entry.slice(prefix.length) : '';
+  };
+  const startupThemePref = ['system', 'light', 'dark'].includes(startupArg('--so-startup-theme-pref=')) ? startupArg('--so-startup-theme-pref=') : 'system';
+  const startupThemeResolved = ['light', 'dark'].includes(startupArg('--so-startup-theme=')) ? startupArg('--so-startup-theme=') : 'light';
+  const startupTheme = Object.freeze({
+    theme: startupThemePref,
+    resolvedTheme: startupThemeResolved,
+    persisted: startupArg('--so-startup-theme-persisted=') === '1',
+  });
   const dropSubscribers = new Set();
   const attachmentSubscribers=new Set();
   const reportAttachments=value=>{for(const callback of attachmentSubscribers)try{callback(value);}catch{}};
@@ -55,6 +66,9 @@ if (process.isMainFrame) {
     ipcRenderer.invoke('office:drop-docx', value).then(reportDrop, error => reportDrop({ error: error.message ?? String(error) }));
   }, true);
   contextBridge.exposeInMainWorld('officeDesktop', {
+    startupTheme,
+    syncInterfaceTheme: theme => ipcRenderer.invoke('office:interface-theme', { theme }),
+    notifyUiReady: () => ipcRenderer.send('office:ui-ready'),
     fontOutlines:()=>ipcRenderer.invoke('office:font-outlines'),
     onChatAttachments:callback=>{if(typeof callback!=='function')throw new TypeError('附件事件回调必须是函数');attachmentSubscribers.add(callback);return()=>attachmentSubscribers.delete(callback);},
     onFileDrop: callback => {
@@ -72,6 +86,10 @@ if (process.isMainFrame) {
     configureFormatModel: settings => ipcRenderer.invoke('office:format-configure', settings),
     suggestFormat: context => ipcRenderer.invoke('office:format-suggest', context),
     cancelFormat: () => ipcRenderer.invoke('office:format-cancel'),
+    listFormatLibrary: () => ipcRenderer.invoke('office:format-library-list'),
+    saveFormatLibraryItem: value => ipcRenderer.invoke('office:format-library-save', value),
+    removeFormatLibraryItem: value => ipcRenderer.invoke('office:format-library-remove', value),
+    generateFormatTemplate: value => ipcRenderer.invoke('office:format-library-generate', value),
     agentSettings:value=>ipcRenderer.invoke('office:agent-settings',value),
     listMemory:context=>ipcRenderer.invoke('office:memory-list',context),
     saveMemory:value=>ipcRenderer.invoke('office:memory-save',value),

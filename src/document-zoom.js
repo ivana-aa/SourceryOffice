@@ -6,7 +6,7 @@ export function calculateDocumentFitZoom({pageWidth,pageHeight,viewportWidth,vie
   if (![pageWidth,pageHeight,viewportWidth,viewportHeight].every(value=>Number.isFinite(value)&&value>0)) return null;
   const width=viewportWidth-insetX,height=viewportHeight-insetY;
   if (!(width>0&&height>0)) return null;
-  const scale=mode==='fit-width'?width/pageWidth:Math.min(width/pageWidth,height/pageHeight);
+  const scale=mode==='auto'?Math.min(1,width/pageWidth):mode==='fit-width'?width/pageWidth:Math.min(width/pageWidth,height/pageHeight);
   return Math.max(DOCUMENT_ZOOM_MIN,Math.min(DOCUMENT_ZOOM_MAX,Math.floor(scale*1000)/10));
 }
 

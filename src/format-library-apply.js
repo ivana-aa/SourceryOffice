@@ -1,7 +1,7 @@
-import { captureDocumentItems, prepareDocumentEditPlan, applyDocumentEditPlan } from './document-edit-plan.js';
+import { captureDocumentItems, captureParagraphFormats, applyParagraphFormatting } from './document-edit-plan.js';
 import { STYLE_ROLE_ORDER, validateFormatTemplate } from './format-library.js';
 
-function collectAllParagraphs(editor, maxParagraphs = 600) {
+function collectSummaryParagraphs(editor, maxParagraphs) {
   const items = [];
   let start = 0;
   while (items.length < maxParagraphs) {
@@ -143,14 +143,14 @@ function isEditableParagraph(editor, item) {
 
 /**
  * Apply a validated format template across the active document in a single atomic,
- * undoable transaction using the existing native document edit plan engine.
+ * undoable transaction using the native paragraph formatter.
  */
 export function applyFormatTemplateToDocument(editor, rawTemplate, { scope = 'document', roleOverride = null } = {}) {
   if (!editor?.state?.doc || editor.isDestroyed) {
     throw new Error('文档尚未准备好');
   }
   const { template } = validateFormatTemplate(rawTemplate, { allowBuiltin: true });
-  const allItems = collectAllParagraphs(editor).filter(item => isEditableParagraph(editor, item));
+  const allItems = captureParagraphFormats(editor).filter(item => isEditableParagraph(editor, item));
   if (!allItems.length) {
     throw new Error('当前文档没有可应用格式的段落');
   }
@@ -170,34 +170,19 @@ export function applyFormatTemplateToDocument(editor, rawTemplate, { scope = 'do
 
   const availableRoles = Object.keys(template.styles);
   const roleMap = classifyParagraphRoles(allItems, availableRoles);
-  const grouped = new Map();
-
-  for (const item of targetItems) {
+  const targets = targetItems.map(item => {
     const role = roleOverride && template.styles[roleOverride]
       ? roleOverride
       : (roleMap.get(item.id) ?? 'body');
     const styleSpec = template.styles[role] ?? template.styles.body;
     const patch = compatibleFormatPatch(item, styleSpec);
-    const key = JSON.stringify(patch);
-    if (!grouped.has(key)) grouped.set(key, { ids: [], format: patch });
-    grouped.get(key).ids.push(item.id);
-  }
-
-  const groups = [...grouped.values()].slice(0, 40);
-  if (!groups.length) {
-    throw new Error('没有找到可格式化的段落');
-  }
-
-  const prepared = prepareDocumentEditPlan(editor, {
-    summary: `应用格式库模板：${template.name}`,
-    groups,
+    const format = Object.fromEntries(Object.entries(patch).filter(([key, value]) => item.format[key] !== value));
+    return { position: item.position, format };
   });
-  const receipt = applyDocumentEditPlan(editor, prepared);
   return {
-    changed: Boolean(receipt.changed),
+    changed: applyParagraphFormatting(editor, targets),
     templateName: template.name,
     paragraphsTargeted: targetItems.length,
-    groupsApplied: groups.length,
   };
 }
 
@@ -209,7 +194,7 @@ export function extractDocumentStyleSummary(editor) {
   if (!editor?.state?.doc || editor.isDestroyed) {
     throw new Error('文档尚未准备好');
   }
-  const items = collectAllParagraphs(editor, 120);
+  const items = collectSummaryParagraphs(editor, 120);
   const nonEmpty = items.filter(item => item.text.trim().length > 0);
   if (!nonEmpty.length) {
     throw new Error('当前文档为空，无法从本文档总结格式');

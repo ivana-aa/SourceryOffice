@@ -5,6 +5,8 @@ import JSZip from 'jszip';
 import { Editor, getStarterExtensions, helpers } from 'superdoc/super-editor';
 import { TextSelection } from '@tiptap/pm/state';
 import { undoDepth } from '@tiptap/pm/history';
+import { applyFormatTemplateToDocument } from '../src/format-library-apply.js';
+import { BUILTIN_FORMAT_TEMPLATES } from '../src/format-library.js';
 
 const api = await import('../src/document-edit-plan.js').catch(() => ({}));
 const p = text => ({ type: 'paragraph', content: [{ type: 'run', content: text ? [{ type: 'text', text }] : [] }] });
@@ -24,6 +26,32 @@ test('a complete request can replace more than four independent paragraphs atomi
   const prepared=api.prepareDocumentEditPlan(e,{summary:'整批修改',replacements:Array.from({length:12},(_,i)=>({search:`原文${i}。`,replacement:`结果${i}。`}))});
   assert.equal(prepared.stats.replacements,12);assert.match(e.state.doc.textContent,/原文/);
   api.applyDocumentEditPlan(e,prepared);assert.doesNotMatch(e.state.doc.textContent,/原文/);assert.equal(undoDepth(e.state),1);
+});
+
+test('format library edits the entire document beyond the model plan limits in one undo group', t => {
+  const count = 1025;
+  const e = make(t, Array.from({ length: count }, (_, index) => p(`正文段落 ${index}。`)));
+  const source = clean(e.state.doc);
+  const selection = e.state.selection.toJSON();
+  const template = BUILTIN_FORMAT_TEMPLATES.find(item => item.id === 'builtin-academic-thesis');
+  const ids = api.captureParagraphFormats(e).map(item => item.id);
+  assert.throws(() => api.prepareDocumentEditPlan(e, {
+    summary: '模型格式计划', groups: [{ ids, format: { alignment: 'justify' } }],
+  }), /1000/);
+
+  const receipt = applyFormatTemplateToDocument(e, template);
+  assert.equal(receipt.changed, true);
+  assert.equal(receipt.paragraphsTargeted, count);
+  e.state.doc.forEach((node, _, index) => {
+    assert.equal(node.textContent, `正文段落 ${index}。`);
+    assert.equal(node.attrs.paragraphProperties.justification, 'both');
+    assert.equal(node.attrs.paragraphProperties.spacing.line, 360);
+  });
+  assert.deepEqual(e.state.selection.toJSON(), selection);
+  assert.equal(applyFormatTemplateToDocument(e, template).changed, false);
+  assert.equal(undoDepth(e.state), 1);
+  assert.equal(e.commands.undo(), true);
+  assert.deepEqual(clean(e.state.doc), source);
 });
 
 test('review counts changed locations once and excludes effective no-op targets', t => {

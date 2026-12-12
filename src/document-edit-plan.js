@@ -139,6 +139,19 @@ export function captureDocumentItems(editor, args = {}) {
   return { kind, items, total: matching.length, totalParagraphs: all.paragraphs.length, totalTables: all.tables.length, start,
     nextStart: start + items.length < matching.length ? start + items.length : null };
 }
+
+/** Local format-library classification needs the complete document, not the
+ * paginated, size-limited projection exposed to document-reading tools. */
+export function captureParagraphFormats(editor) {
+  return inventory(stateOf(editor).doc).paragraphs.map(item => ({
+    id: `p-${item.pos}`,
+    position: item.pos,
+    text: item.node.textContent,
+    ancestorTableIds: item.ancestors,
+    styleId: item.node.attrs.paragraphProperties?.styleId ?? '',
+    format: nativeFormat(editor, item),
+  }));
+}
 function validateFormat(value) {
   object(value, [...formatKeys], '格式字段无效或不支持', false);
   const format = {};
@@ -292,6 +305,9 @@ function compose(editor, state, formatted, tableConfigs, textPlans, units = []) 
   }
   for (const item of formatted) formatParagraph(editor, tr, tr.mapping.map(item.pos, 1), item.format);
   for (const item of tableConfigs) threeLine(editor, tr, tr.mapping.map(item.pos, 1), item.config);
+  return finishTransaction(tr, state);
+}
+function finishTransaction(tr, state) {
   tr.doc.check(); tr.setSelection(state.selection.map(tr.doc, tr.mapping));
   if (state.storedMarks !== null) tr.setStoredMarks(state.storedMarks);
   return closeHistory(tr);
@@ -417,10 +433,7 @@ export function applyDocumentEditPlan(editor, prepared, itemId) {
   const selected = ids===null ? binding.units : binding.units.filter(unit => ids.includes(unit.id));
   writable(editor, binding.ranges); issued.delete(prepared);
   const transaction = itemId === undefined ? binding.transaction : compose(editor, state, selected.flatMap(unit => unit.formatted), selected.flatMap(unit => unit.tables), selected.flatMap(unit => unit.texts), selected);
-  if (!transaction.docChanged || transaction.doc.eq(state.doc)) return { changed: false, stats: prepared.stats, remaining: null };
-  editor.dispatch(transaction);
-  if (editor.state.doc === state.doc || editor.state.doc.eq(state.doc)) throw new Error('内核拒绝了文档修改事务');
-  editor.dispatch(closeHistory(editor.state.tr));
+  if (!dispatchDocumentEdit(editor, state, transaction)) return { changed: false, stats: prepared.stats, remaining: null };
   const remainingUnits = binding.units.filter(unit => !selected.includes(unit)), stale = [];
   const rebound = remainingUnits.flatMap(unit => {
     const pos = transaction.mapping.map(unit.pos, 1), node = editor.state.doc.nodeAt(pos);
@@ -442,6 +455,31 @@ export function applyDocumentEditPlan(editor, prepared, itemId) {
   });
   const remaining = rebound.length ? reviewPlan(editor, editor.state, prepared.summary, rebound) : null;
   return { changed: true, stats: statsOf(selected), remaining, stale, mapping: transaction.mapping };
+}
+
+function dispatchDocumentEdit(editor, state, transaction) {
+  if (!transaction.docChanged || transaction.doc.eq(state.doc)) return false;
+  editor.dispatch(transaction);
+  if (editor.state.doc.eq(state.doc)) throw new Error('内核拒绝了文档修改事务');
+  editor.dispatch(closeHistory(editor.state.tr));
+  return true;
+}
+
+/** Apply local format-library patches as one edit. These patches preserve node
+ * sizes, so subsequent targets keep their original document positions. */
+export function applyParagraphFormatting(editor, targets) {
+  const state = stateOf(editor);
+  const ranges = targets.map(({ position }) => {
+    const node = state.doc.nodeAt(position);
+    if (node?.type.name !== 'paragraph') throw new Error('段落定位已过期');
+    return { from: position, to: position + node.nodeSize };
+  });
+  writable(editor, ranges);
+  const transaction = state.tr;
+  for (const { position, format } of targets) {
+    if (Object.keys(format).length) formatParagraph(editor, transaction, position, validateFormat(format));
+  }
+  return dispatchDocumentEdit(editor, state, finishTransaction(transaction, state));
 }
 
 /** Native adapters can supply bounded pure transaction builders. Model-facing

@@ -1,4 +1,4 @@
-# SourceryOffice 0.2.0 Windows x64 安装包
+# SourceryOffice 0.2.1 Windows x64 安装包
 
 安装程序把 Electron 桌面应用安装到当前用户的 `%LOCALAPPDATA%\Programs\SourceryOffice` 并添加开始菜单项。安装内容包含合成示例文件，用户资料保存于 `%APPDATA%\SourceryOffice`。可在 Windows 的「已安装的应用」中卸载。卸载保留用户资料和用户自行保存的文档。安装器无需管理员权限，使用 Windows 现有的文件关联设置。此构建流程生成未签名安装包。
 

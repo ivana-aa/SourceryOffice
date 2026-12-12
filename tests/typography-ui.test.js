@@ -126,3 +126,97 @@ test('typography adds no separate distributed-alignment button and preserves nat
     assert.equal(f.editor.state.doc.child(0).attrs.paragraphProperties.justification, 'center');
   } finally { f.close(); }
 });
+
+test('Chinese font names display intuitively, preserve English fonts, and deduplicate SimSun/宋体', () => {
+  assert.equal(typography.formatFontFamilyLabel('SimSun'), '宋体');
+  assert.equal(typography.formatFontFamilyLabel('simsun, serif'), '宋体');
+  assert.equal(typography.formatFontFamilyLabel('"宋体"'), '宋体');
+  assert.equal(typography.formatFontFamilyLabel('SimHei'), '黑体');
+  assert.equal(typography.formatFontFamilyLabel('KaiTi'), '楷体');
+  assert.equal(typography.formatFontFamilyLabel('FangSong'), '仿宋');
+  assert.equal(typography.formatFontFamilyLabel('Microsoft YaHei'), '微软雅黑');
+  assert.equal(typography.formatFontFamilyLabel('Times New Roman'), 'Times New Roman');
+  assert.equal(typography.formatFontFamilyLabel('Arial'), 'Arial');
+
+  assert.equal(typography.resolveFontFamilyValue('宋体'), 'SimSun');
+  assert.equal(typography.resolveFontFamilyValue('SimSun'), 'SimSun');
+  assert.equal(typography.resolveFontFamilyValue('simsun'), 'SimSun');
+  assert.equal(typography.resolveFontFamilyValue('黑体'), 'SimHei');
+  assert.equal(typography.resolveFontFamilyValue('Georgia'), 'Georgia');
+
+  const merged = typography.normalizeFontFamilyOptions([
+    { label: 'Arial', key: 'Arial, sans-serif' },
+    { label: 'SimHei', key: 'SimHei' },
+    { label: '黑体', key: '黑体' },
+    { label: 'SimSun', key: 'SimSun' },
+    { label: '宋体', key: '宋体' },
+    { label: 'Times New Roman', key: 'Times New Roman, serif' },
+  ]);
+  const songOptions = merged.filter(o => o.label === '宋体' || String(o.label).toLowerCase() === 'simsun' || String(o.key).toLowerCase() === 'simsun');
+  const heiOptions = merged.filter(o => o.label === '黑体' || String(o.label).toLowerCase() === 'simhei' || String(o.key).toLowerCase() === 'simhei');
+  assert.equal(songOptions.length, 1, 'SimSun and 宋体 must collapse to a single option');
+  assert.equal(songOptions[0].label, '宋体');
+  assert.equal(songOptions[0].key, 'SimSun');
+  assert.equal(heiOptions.length, 1, 'SimHei and 黑体 must collapse to a single option');
+  assert.equal(heiOptions[0].label, '黑体');
+  assert.equal(heiOptions[0].key, 'SimHei');
+  assert.ok(merged.some(o => o.label === 'Arial'), 'English fonts stay intact');
+  assert.ok(merged.some(o => o.label === 'Times New Roman'), 'English fonts stay intact');
+  assert.ok(merged.some(o => o.label === 'Consolas'), 'Consolas stays intact');
+});
+
+test('selecting or typing 宋体/SimSun applies font, exports DOCX, and reopens as 宋体 without duplicates', async () => {
+  const f = await fixture();
+  try {
+    // Inject duplicate document font entries and refresh to verify deduplication.
+    f.family.nestedOptions.value = [
+      ...f.family.nestedOptions.value,
+      { label: 'SimSun', key: 'SimSun', props: { 'data-item': 'btn-fontFamily-option' } },
+      { label: '宋体', key: '宋体', props: { 'data-item': 'btn-fontFamily-option' } },
+      { label: 'SimHei', key: 'SimHei', props: { 'data-item': 'btn-fontFamily-option' } },
+    ];
+    f.ui.refresh();
+    const songMatches = f.family.nestedOptions.value.filter(o => o.label === '宋体' || String(o.label).toLowerCase() === 'simsun');
+    assert.equal(songMatches.length, 1);
+    const songOption = songMatches[0];
+    assert.equal(songOption.key, 'SimSun');
+
+    // Selecting 宋体 dispatches canonical SimSun and displays 宋体.
+    f.editor.dispatch(f.editor.state.tr.setSelection(f.editor.state.selection.constructor.create(f.editor.state.doc, 3, 8)));
+    f.native.emitCommand({ item: f.family, argument: songOption.label, option: songOption });
+    f.native.flushPendingMarkCommands();
+    assert.ok(String(f.editor.getAttributes('textStyle').fontFamily).startsWith('SimSun'));
+    f.family.activate({ fontFamily: f.editor.getAttributes('textStyle').fontFamily });
+    assert.equal(f.family.label.value, '宋体');
+    assert.equal(f.family.selectedValue.value, 'SimSun');
+    assert.equal(f.document.querySelector('.sd-font-combobox__input').value, '宋体');
+
+    // Export DOCX and reopen in a fresh editor; toolbar still recognizes 宋体.
+    const exported = await f.editor.exportDocx();
+    const reopened = await Editor.open(Buffer.from(exported), { telemetry: { enabled: false } });
+    try {
+      reopened.dispatch(reopened.state.tr.setSelection(reopened.state.selection.constructor.create(reopened.state.doc, 4, 6)));
+      const reopenedFamily = reopened.getAttributes('textStyle').fontFamily;
+      assert.ok(String(reopenedFamily).startsWith('SimSun'), `expected SimSun after reopen, got ${reopenedFamily}`);
+      f.family.activate({ fontFamily: reopenedFamily });
+      assert.equal(f.family.label.value, '宋体');
+      assert.equal(f.family.selectedValue.value, 'SimSun');
+    } finally { reopened.destroy(); }
+
+    // Legacy document value '宋体' also activates cleanly to '宋体' / 'SimSun'.
+    f.family.activate({ fontFamily: '宋体' });
+    assert.equal(f.family.label.value, '宋体');
+    assert.equal(f.family.selectedValue.value, 'SimSun');
+
+    // Typing 'SimSun', 'simsun', 'SimS', and '黑体' into the font combobox all match and apply.
+    const input = f.document.querySelector('.sd-font-combobox__input');
+    for (const [typed, expectedKey, expectedLabel] of [['SimHei', 'SimHei', '黑体'], ['simsun', 'SimSun', '宋体'], ['SimS', 'SimSun', '宋体'], ['黑体', 'SimHei', '黑体']]) {
+      input.value = typed;
+      input.dispatchEvent(new f.dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      f.native.flushPendingMarkCommands();
+      assert.ok(String(f.editor.getAttributes('textStyle').fontFamily).startsWith(expectedKey), `typed ${typed}`);
+      assert.equal(f.family.label.value, expectedLabel, `label for ${typed}`);
+      assert.equal(f.family.selectedValue.value, expectedKey, `selectedValue for ${typed}`);
+    }
+  } finally { f.close(); }
+});

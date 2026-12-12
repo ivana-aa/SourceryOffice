@@ -4,7 +4,7 @@
 
 SourceryOffice 是一款开源的 Windows 文档编辑器。打开已有的 `.docx`，就能在同一个窗口里编辑正文、请 AI 提出修改、查看修改前后的内容。采纳后可以继续编辑或撤销，最后保存为 DOCX，或预览并导出 PDF。
 
-[下载 Windows x64 安装包](https://github.com/ivana-aa/SourceryOffice/releases/download/v0.2.0/SourceryOffice-0.2.0-Setup-win-x64.exe) · [查看 v0.2.0 发布说明、校验值及对应源码](https://github.com/ivana-aa/SourceryOffice/releases/tag/v0.2.0)
+[下载 Windows x64 安装包](https://github.com/ivana-aa/SourceryOffice/releases/download/v0.2.1/SourceryOffice-0.2.1-Setup-win-x64.exe) · [查看 v0.2.1 发布说明、校验值及对应源码](https://github.com/ivana-aa/SourceryOffice/releases/tag/v0.2.1)
 
 ## 可以用它做什么
 
